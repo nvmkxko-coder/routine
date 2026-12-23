@@ -6,8 +6,8 @@
 
 const SHEET_ID = '19A9kOaqz0FM82iAjbp3vjtq4vcNVlOSyo40NLdWnMF4';
 const SITE = 'https://nvmkxko-coder.github.io/routine/';
-const READ_OK = ['매일 체크', '로드맵', '병원·할 일', '일정'];
-const WRITE_OK = ['매일 체크', '병원·할 일'];
+const READ_OK = ['매일 체크', '로드맵', '병원·할 일', '일정', '미모 진행', '할 일', '성형 저축'];
+const WRITE_OK = ['매일 체크', '병원·할 일', '미모 진행', '할 일', '성형 저축'];
 const TZ = 'Asia/Seoul';
 
 function 처음_설정() {

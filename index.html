@@ -272,6 +272,22 @@ html{scroll-behavior:smooth}
 .legend2 i.y{background:var(--rose)}.legend2 i.n{background:transparent;box-shadow:inset 0 0 0 1.5px var(--cherry)}
 .g small{display:none}.g.open small{display:block}
 .g b{cursor:pointer}
+
+.sav{margin-top:18px;padding-top:6px}
+.savh{display:flex;justify-content:space-between;align-items:baseline}
+.savh b{font-weight:500;font-size:15px}.savh span{font:500 22px "Noto Serif KR",serif}.savh small{font:400 12.5px "Noto Sans KR",sans-serif;color:var(--soft)}
+.sav>.bar{display:block;height:8px;border-radius:4px;background:var(--hair);overflow:hidden;margin:8px 0}.sav>.bar i{display:block;height:100%;background:var(--rose)}
+.savv{font-size:13px;color:var(--soft);margin:0 0 6px}
+.sav .ok,.sav .no2,.sav .wait{font-size:12px;font-weight:600}.sav .ok{color:var(--rose)}.sav .no2{color:var(--cherry)}.sav .wait{color:var(--soft)}
+.sw{display:grid;grid-template-columns:4.6em 1fr auto;grid-template-rows:auto auto;gap:0 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--hair);font-size:13px}
+.sw.cur{background:color-mix(in srgb,var(--rose) 7%,transparent);margin:0 -8px;padding:9px 8px;border-radius:8px}
+.sw .swd{grid-row:1/span 2;font-weight:500}
+.sw .swt{color:var(--soft);font-size:12px}.sw .swa{grid-column:2;grid-row:1;font:500 15px "Noto Serif KR",serif}
+.sw .swt{grid-column:2;grid-row:2}
+.sw>span:nth-of-type(4){grid-column:3;grid-row:2;text-align:right}
+.sw button{grid-column:3;grid-row:1;height:30px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 12.5px "Noto Sans KR",sans-serif;padding:0 12px;cursor:pointer}
+.sw button.on{background:var(--rose);border-color:var(--rose);color:var(--onrose)}
+.golink{color:var(--rose);text-decoration:none;font-weight:500}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rate i,.item button,.hero img{transition:none}}
 </style>
 </head>
@@ -294,6 +310,7 @@ html{scroll-behavior:smooth}
   <nav class="hl" aria-label="메뉴">
     <a href="#today" data-p="today" class="on"><span><img src="img/makeup.jpg" alt="" style="object-position:40% 50%"></span>오늘</a>
     <a href="#todo" data-p="todo"><span><img src="img/il_cafe.jpg" alt="" style="object-position:70% 55%"></span>할 일</a>
+    <a href="#surg" data-p="surg"><span><img src="img/doll2.jpg" alt="" style="object-position:50% 30%"></span>성형</a>
     <a href="#goal" data-p="goal"><span><img src="img/il_outfit.jpg" alt="" style="object-position:50% 40%"></span>미모 진행</a>
     <a href="#cal" data-p="cal"><span><img src="img/brunette.jpg" alt="" style="object-position:50% 25%"></span>달력</a>
     <a href="#dash" data-p="dash"><span><img src="img/il_kitchen.jpg" alt="" style="object-position:50% 30%"></span>한눈에</a>
@@ -335,6 +352,9 @@ html{scroll-behavior:smooth}
     <div class="tdsum" id="tdSum"></div>
     <div id="todos"><p class="hint">불러오는 중…</p></div>
   </section>
+  </div>
+  <div class="pane" data-p="surg">
+  <section id="s-surg"><h3><span class="sh"><img class="cameo" src="img/brunette.jpg" alt="" style="object-position:50% 25%"><span><span class="tt">성형</span></span></span><small>코 → 눈 · 양악은 저축</small></h3><div id="surg"><p class="hint">불러오는 중…</p></div></section>
   </div>
   <div class="pane" data-p="goal">
   <section id="s-goal">
@@ -391,7 +411,8 @@ const START=new Date(2027,0,1), END=new Date(2027,11,31);
 const $=id=>document.getElementById(id);
 let mcp=null, head=[], rows=[], plan=[], cur=null, care=[];
 const CARE="'병원·할 일'", GOAL="'미모 진행'";
-let goals=[], todos=[], tdTab='w';
+let goals=[], todos=[], tdTab='w', saves=[];
+const SAVE_T="'성형 저축'";
 const TODO="'할 일'";
 
 const local=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
@@ -432,7 +453,7 @@ function render(){
   $('weightBox').hidden=!wOn;
   if(wOn&&document.activeElement!==$('weight'))$('weight').value=r[w]||'';
   if(m>0&&document.activeElement!==$('memo'))$('memo').value=r[m]||'';
-  renderPlan();renderCal();renderDash();renderGoals();renderTodos();renderScore();renderHist();
+  renderPlan();renderCal();renderDash();renderGoals();renderTodos();renderScore();renderHist();renderSurg();
 }
 const pd=s=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(s));return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const dleft=s=>{const d=pd(s);return d?Math.round((d-local(new Date()))/864e5):null};
@@ -512,7 +533,7 @@ function goalProg(x){
   if(x.name==='미소 셀카'&&ci!=null){const c=rows.filter(r=>r&&r[ci]==='O').length;return{txt:c+' / '+x.tgt+'장',p:Math.min(100,Math.round(c/x.tgt*100))}}
   if(x.st==='루틴'&&ci!=null){let o=0,n=0;mDays.forEach(d=>{const c=row(d)[ci];if(c==='-')return;n++;if(c==='O')o++});return{txt:n?'이번 달 '+Math.round(o/n*100)+'% 완료':'1월 1일부터 기록',p:n?Math.round(o/n*100):0}}
   let cur=parseFloat(String(x.cur).replace(/,/g,''));const tgt=parseFloat(String(x.tgt).replace(/,/g,''));
-  if(x.name.includes('양악')){const m=Math.max(0,...todos.filter(t=>t.name.includes('양악 자금')).map(t=>t.done));if(m>0||isNaN(cur))cur=m}
+  if(x.name.includes('양악'))cur=savedNow();
   if(tgt>0&&!isNaN(cur)){const p=Math.min(100,Math.round(cur/tgt*100));return{txt:x.unit==='원'?won(cur)+' / '+won(tgt):cur+' / '+tgt+x.unit,p}}
   return null;
 }
@@ -546,7 +567,8 @@ function todoAct(row,k){const x=todos.find(y=>y.row===row);if(!x||!mcp)return;co
 const SAVE_M=2500000, SAVE_START=new Date(2027,0,1);
 const saveExp=d=>{if(d<SAVE_START)return 0;const m=(d.getFullYear()-2027)*12+d.getMonth(), dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return Math.min(12*SAVE_M,Math.round(SAVE_M*(m+d.getDate()/dim)))};
 const saveRows=()=>todos.filter(t=>t.name.includes('양악 자금'));
-const savedNow=()=>Math.max(0,...saveRows().map(t=>t.done));
+const savedBy=d=>{let v=null;saves.forEach(x=>{const xd=pd(x.date);if(x.amt!=null&&xd&&xd<=d)v=x.amt});return v};
+const savedNow=()=>{let v=0;saves.forEach(x=>{if(x.amt!=null)v=x.amt});return v};
 function periodStats(from,to,upto){
   const ds=[];for(let d=new Date(from);d<=to;d=addD(d,1))if(inRange(d)&&d<=upto)ds.push(new Date(d));
   let s=0,n=0;ds.forEach(d=>{const q=rate(row(d));if(q!=null){s+=q;n++}});
@@ -562,24 +584,44 @@ function renderScore(){
   const rC=x=>`<div><span class="v">${x.r==null?'-':x.r+'%'}<small>목표 80%</small></span>${badge(x.r>=80,x.r==null)}</div>`;
   const tC=x=>`<div><span class="v">${x.td}/${x.tl}<small>완료</small></span>${badge(x.late===0&&(x.tl===0||x.td>0||true),x.tl===0)}</div>`;
   const sv=savedNow(), eW=saveExp(sun), eM=saveExp(ml), eNow=saveExp(today), pre=today<SAVE_START;
-  const sC=e=>`<div><span class="v">${won(e)}<small>까지</small></span>${badge(sv>=eNow,pre)}</div>`;
+  const sC=e=>`<div><span class="v">${won(e)}<small>목표</small></span>${badge(sv>=eNow,pre)}</div>`;
   $('score').innerHTML=`<div></div><div>이번 주</div><div>이번 달</div>
     <div class="lb" data-go="today">루틴</div>${rC(W)}${rC(M)}
     <div class="lb" data-go="todo">할 일</div>${tC(W)}${tC(M)}
-    <div class="lb" data-go="goal">양악 저축</div>${sC(eW)}${sC(eM)}
-    <div class="full"><span>모은 돈 <b style="color:var(--ink)">${won(sv)}</b> / 목표 ${won(eNow)}${pre?' (1월부터)':''}</span><button id="saveIn">금액 입력</button></div>`;
+    <div class="lb" data-go="surg">양악 저축</div>${sC(eW)}${sC(eM)}`;
 }
-async function inputSave(){
-  if(!mcp)return;const today=local(new Date()), ref=today<SAVE_START?SAVE_START:today;
-  const r=saveRows().find(t=>{const d=pd(t.due);return d&&d.getFullYear()===ref.getFullYear()&&d.getMonth()===ref.getMonth()})||saveRows()[0];if(!r)return;
-  const v=prompt('양악 자금: 지금까지 모은 총액 (원)',String(savedNow()||''));if(v==null)return;const n=+String(v).replace(/[^0-9]/g,'');if(isNaN(n))return;
-  const old={done:r.done,st:r.st};r.done=n;r.st=n>=r.tgt?'완료':'예정';saveTodo(r,old);renderScore();
+async function inputSave(row){
+  if(!mcp)return;const x=saves.find(y=>y.row===row);if(!x)return;const d=pd(x.date);
+  const v=prompt(`${d.getMonth()+1}월 ${d.getDate()}일까지 모은 양악 자금 총액 (원)`,String(x.amt??savedNow()??''));if(v==null)return;
+  const n=+String(v).replace(/[^0-9]/g,'');if(isNaN(n))return;
+  const old={amt:x.amt,at:x.at},nw=new Date(),pad=k=>String(k).padStart(2,'0');
+  x.amt=n;x.at=`${ymd(nw)} ${pad(nw.getHours())}:${pad(nw.getMinutes())}`;renderSurg();renderScore();renderHist();renderGoals();setSync('저장 중…');
+  try{await mcp.callTool(SERVER,'update_values',{spreadsheetId:SID,range:SAVE_T+'!B'+x.row+':D'+x.row,values:[[n,x.tgt,x.at]]});setSync('저장됨');
+    const r=saveRows().find(t=>{const td=pd(t.due);return td&&td.getFullYear()===d.getFullYear()&&td.getMonth()===d.getMonth()});
+    if(r){const o={done:r.done,st:r.st};r.done=n;r.st=n>=r.tgt?'완료':'예정';saveTodo(r,o)}}
+  catch(e){Object.assign(x,old);renderSurg();setSync('저장 실패');showErr('저장하지 못했어요. 다시 눌러 주세요.')}
+}
+function renderSurg(){
+  if(!$('surg'))return;
+  const today=local(new Date()), ref=today<SAVE_START?SAVE_START:today, sun=addD(monOf(ref),6);
+  const face=goals.filter(x=>x.cat==='얼굴'&&!x.name.includes('양악'));
+  const sv=savedNow(), cw=saves.find(x=>pd(x.date)>=sun)||saves[saves.length-1], eNow=cw?cw.tgt:0;
+  const pct=Math.min(100,Math.round(sv/30000000*100)), ok=sv>=eNow, gap=eNow-sv;
+  const wk=saves.filter(x=>{const d=pd(x.date);return d.getFullYear()===ref.getFullYear()&&d.getMonth()===ref.getMonth()});
+  const wrow=x=>{const d=pd(x.date),past=d<today,cur=cw&&x.row===cw.row;const st=x.amt==null?(past?'<span class="no2">✕ 입력 안 함</span>':'<span class="wait">대기</span>'):x.amt>=x.tgt?'<span class="ok">✓ 맞춤</span>':`<span class="no2">✕ ${won(x.tgt-x.amt)} 부족</span>`;
+    return `<div class="sw ${cur?'cur':''}"><span class="swd">${d.getMonth()+1}/${d.getDate()} (일)</span><span class="swt">목표 ${won(x.tgt)}</span><span class="swa">${x.amt==null?'-':won(x.amt)}</span>${st}<button data-sv="${x.row}" class="${x.amt==null&&(cur||past)?'on':''}">${x.amt==null?'입력':'고치기'}</button></div>`};
+  $('surg').innerHTML=face.map(gItem).join('')+`
+    <div class="sav"><div class="savh"><b>양악 자금</b><span>${won(sv)} <small>/ 3,000만 원</small></span></div>
+    <span class="bar"><i style="width:${pct}%"></i></span>
+    <p class="savv">이번 주(${sun.getMonth()+1}/${sun.getDate()})까지 목표 ${won(eNow)} · ${today<SAVE_START?'<span class="wait">1월부터 시작</span>':ok?'<span class="ok">✓ 맞춤</span>':`<span class="no2">✕ ${won(gap)} 부족</span>`}</p>
+    <p class="gcat">${ref.getMonth()+1}월 일요일 점검</p>${wk.map(wrow).join('')}
+    <p class="hint">매주 일요일 밤 9시 알림이 오면, 그때까지 모은 총액을 입력해요.</p></div>`;
 }
 function renderHist(){
   if(!$('hist'))return;
   const today=local(new Date());let w='';
   for(let k=0;k<52;k++){const m=addD(monOf(START),7*k);if(m.getFullYear()>2027)break;const s=addD(m,6);let c='';
-    if(m<=today&&today>=START){const x=periodStats(m,s,today),sv=Math.max(0,...saveRows().filter(t=>{const d=pd(t.due);return d&&d.getMonth()===s.getMonth()}).map(t=>t.done));
+    if(m<=today&&today>=START){const x=periodStats(m,s,today),sv=savedBy(s<today?s:today)??0;
       const ok=(x.r??0)>=80&&x.late===0&&(sv>=saveExp(s<today?s:today));c=s<today?(ok?'y':'n'):(ok?'y':'')}
     if(+monOf(today)===+m)c+=' c';w+=`<i class="${c}" title="${m.getMonth()+1}/${m.getDate()} 주"></i>`}
   let mm='';for(let i=0;i<12;i++){const f=new Date(2027,i,1),l=new Date(2027,i+1,0);let c='',txt='-';
@@ -587,14 +629,7 @@ function renderHist(){
     mm+=`<div class="${c}">${i+1}월<b>${txt}</b></div>`}
   $('hist').innerHTML=`<div class="hrow"><span>주별</span><div class="hw">${w}</div></div><div class="hrow"><span>월별</span><div class="hm">${mm}</div></div><div class="legend2"><span><i class="y"></i>달성</span><span><i class="n"></i>못 함</span><span><i></i>아직</span></div><p class="hint">달성 = 루틴 80% 이상 + 기한 지난 할 일 없음 + 양악 저축 목표 맞춤</p>`;
 }
-function renderGoals(){
-  if(!$('goals'))return;
-  if(!goals.length){$('goals').innerHTML='<p class="hint">시트에 \'미모 진행\' 탭이 없어요.</p>';return}
-  const cnt=s=>goals.filter(x=>x.st===s).length;
-  let h=`<div class="gsum"><span>완료 <b>${cnt('완료')}</b></span><span>진행 중 <b>${cnt('진행 중')+cnt('병원 정함')}</b></span><span>탐색 중 <b>${cnt('탐색 중')}</b></span><span>시작 전 <b>${cnt('시작 전')}</b></span><span>루틴 <b>${cnt('루틴')}</b></span></div>`;
-  let last='';
-  goals.forEach(x=>{
-    if(x.cat!==last){h+=`<p class="gcat">${esc(x.cat)}</p>`;last=x.cat}
+function gItem(x){
     const pg=goalProg(x), cls={'시작 전':'s0','탐색 중':'s1','병원 정함':'s1','진행 중':'s2','완료':'s3','루틴':'s2','미룸':'s0'}[x.st]||'';
     const sub=[x.goal,x.when].filter(Boolean).join(' · ');
     const STG=['손품','후보','상담','결정','수술','회복','완료'], sn=parseInt(x.stage)-1;
@@ -602,8 +637,17 @@ function renderGoals(){
     const key=String(x.name).split(' ')[0], nt=todos.filter(t=>t.st!=='완료'&&(t.cat.includes(key)||t.name.includes(key))).sort((a,b)=>a.due.localeCompare(b.due))[0];
     const nxT=nt?nt.name:x.nextT, nxD=nt?nt.due:x.nextD, nl=nxD&&dleft(nxD)<0;
     const nx=nxT&&x.st!=='완료'?`<div class="nx">다음: ${esc(nxT)}${nxD?` · <span class="${nl?'late':''}">${nl?'기한 지남':mdy(nxD)+'까지'}</span>`:''}</div>`:'';
-    h+=`<div class="g ${x.st==='완료'?'done':''}"><b>${esc(x.name)}</b><button class="${cls}" data-g="${x.row}">${esc(x.st)}</button><small>${esc(sub)}</small>${pg?`<div class="gb">${pg.p!=null?`<span class="bar"><i style="width:${pg.p}%"></i></span>`:''}<span>${esc(pg.txt)}</span></div>`:''}${stg}${nx}</div>`});
-  $('goals').innerHTML=h;
+    return `<div class="g ${x.st==='완료'?'done':''}"><b>${esc(x.name)}</b><button class="${cls}" data-g="${x.row}">${esc(x.st)}</button><small>${esc(sub)}</small>${pg?`<div class="gb">${pg.p!=null?`<span class="bar"><i style="width:${pg.p}%"></i></span>`:''}<span>${esc(pg.txt)}</span></div>`:''}${stg}${nx}</div>`}
+function renderGoals(){
+  if(!$('goals'))return;
+  if(!goals.length){$('goals').innerHTML='<p class="hint">시트에 \'미모 진행\' 탭이 없어요.</p>';return}
+  const cnt=s=>goals.filter(x=>x.st===s).length;
+  let h=`<div class="gsum"><span>완료 <b>${cnt('완료')}</b></span><span>진행 중 <b>${cnt('진행 중')+cnt('병원 정함')}</b></span><span>탐색 중 <b>${cnt('탐색 중')}</b></span><span>시작 전 <b>${cnt('시작 전')}</b></span><span>루틴 <b>${cnt('루틴')}</b></span></div>`;
+  let last='';
+  goals.filter(x=>x.cat!=='얼굴').forEach(x=>{
+    if(x.cat!==last){h+=`<p class="gcat">${esc(x.cat)}</p>`;last=x.cat}
+    h+=gItem(x)});
+  $('goals').innerHTML=`<p class="hint"><a class="golink" href="#surg" data-go="surg">눈·코·양악은 성형 탭에서 봐요 →</a></p>`+h;
   $('goalMeta').textContent=`${goals.length}개 중 완료 ${cnt('완료')}`;
 }
 async function cycleGoal(row){const x=goals.find(y=>y.row===row);if(!x||!mcp||x.st==='루틴')return;
@@ -644,17 +688,19 @@ function renderPlan(){
 async function load(){
   setSync('불러오는 중…');
   try{
-    const [a,b,c,g,td]=await Promise.all([
+    const [a,b,c,g,td,sv]=await Promise.all([
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:TAB+'!A1:O366'}),
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:"'로드맵'!A3:N13"}),
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:CARE+'!A1:I200'}).catch(()=>null),
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:GOAL+'!A1:L100'}).catch(()=>null),
-      mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:TODO+'!A1:I300'}).catch(()=>null)]);
+      mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:TODO+'!A1:I300'}).catch(()=>null),
+      mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:SAVE_T+'!A1:E60'}).catch(()=>null)]);
     const v=vals(a);head=v[0]||[];rows=v.slice(1).map(r=>r.map(x=>String(x)));
     plan=vals(b);
     care=c?vals(c).slice(1).map((r,i)=>({row:i+2,k:r[0]||'',name:r[1]||'',where:r[2]||'',cycle:r[3]||'',due:r[4]||'',next:r[5]||'',st:r[6]||'예정',n:r[7]||'',memo:r[8]||''})).filter(x=>x.name):[];
     goals=g?vals(g).slice(1).map((r,i)=>({row:i+2,cat:r[0]||'',name:r[1]||'',goal:r[2]||'',when:r[3]||'',st:r[4]||'시작 전',cur:r[5]||'',tgt:r[6]||'',unit:r[7]||'',memo:r[8]||'',stage:r[9]||'',nextT:r[10]||'',nextD:r[11]||''})).filter(x=>x.name):[];
     todos=td?vals(td).slice(1).map((r,i)=>({row:i+2,due:r[0]||'',cat:r[1]||'',name:r[2]||'',tgt:+String(r[3]||1).replace(/,/g,'')||1,done:+String(r[4]||0).replace(/,/g,'')||0,unit:r[5]||'',st:r[6]||'예정',who:r[7]||'',memo:r[8]||''})).filter(x=>x.name):[];
+    saves=sv?vals(sv).slice(1).map((r,i)=>({row:i+2,date:r[0]||'',amt:r[1]===''||r[1]==null?null:+String(r[1]).replace(/[^0-9]/g,''),tgt:+String(r[2]||0).replace(/[^0-9]/g,''),at:r[3]||''})).filter(x=>x.date):[];
     setSync('최신');render();loadCal(true);
   }catch(e){setSync('연결 안 됨');showErr('구글 시트를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요. ('+(e?.code||e?.message||'오류')+')')}
 }
@@ -673,7 +719,7 @@ async function cycle(row){const x=care.find(y=>y.row===row);if(!x||!mcp)return;
   setSync('저장 중…');
   try{await mcp.callTool(SERVER,'update_values',{spreadsheetId:SID,range:CARE+'!G'+x.row,values:[[x.st]]});setSync('저장됨')}
   catch(err){x.st=old;renderCal();renderDash();setSync('저장 실패');showErr('저장하지 못했어요. 다시 눌러 주세요.')}}
-document.addEventListener('click',e=>{if(e.target.closest('#saveIn')){inputSave();return}
+document.addEventListener('click',e=>{const sb=e.target.closest('button[data-sv]');if(sb){inputSave(+sb.dataset.sv);return}
   const gn=e.target.closest('.g b');if(gn){gn.parentElement.classList.toggle('open');return}
   const tb=e.target.closest('button[data-t]');if(tb){todoAct(+tb.dataset.t,tb.dataset.k);return}
   const gb=e.target.closest('button[data-g]');if(gb){cycleGoal(+gb.dataset.g);return}
