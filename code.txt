@@ -1,0 +1,69 @@
+// 오늘의 루틴 — 구글 시트·캘린더 연결 담당 (구글 앱스 스크립트)
+// 이 파일 전체를 시트 "2027 퍼스널 브랜딩" → 확장 프로그램 → Apps Script 에 붙여 넣는다.
+// 1) 위 메뉴에서 함수 "처음_설정" 을 골라 실행 → 권한 허용
+// 2) 배포 → 새 배포 → 유형: 웹 앱 / 실행: 나 / 액세스 권한: 모든 사용자 → 배포
+// 3) 함수 "링크_메일로_받기" 실행 → 지메일로 온 링크를 아이폰에서 열기 → 공유 → 홈 화면에 추가
+
+const SHEET_ID = '19A9kOaqz0FM82iAjbp3vjtq4vcNVlOSyo40NLdWnMF4';
+const SITE = 'https://nvmkxko-coder.github.io/routine/';
+const READ_OK = ['매일 체크', '로드맵', '병원·할 일', '일정'];
+const WRITE_OK = ['매일 체크', '병원·할 일'];
+const TZ = 'Asia/Seoul';
+
+function 처음_설정() {
+  const p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('KEY')) p.setProperty('KEY', Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''));
+  SpreadsheetApp.openById(SHEET_ID).getName();
+  CalendarApp.getDefaultCalendar().getName();
+  Logger.log('준비 끝. 이제 배포 → 새 배포 → 웹 앱으로 배포하세요.');
+}
+
+function 링크_메일로_받기() {
+  const key = PropertiesService.getScriptProperties().getProperty('KEY');
+  const api = ScriptApp.getService().getUrl();
+  if (!key || !api) throw new Error('먼저 처음_설정을 실행하고 웹 앱으로 배포하세요.');
+  const link = SITE + '#api=' + encodeURIComponent(api) + '&k=' + key;
+  MailApp.sendEmail({
+    to: Session.getEffectiveUser().getEmail(),
+    subject: '오늘의 루틴 앱 열기 링크 (남에게 보내지 마세요)',
+    htmlBody: '<p>아이폰에서 아래 링크를 누르고, 사파리에서 공유 → <b>홈 화면에 추가</b>를 누르세요.</p><p><a href="' + link + '">오늘의 루틴 열기</a></p><p>이 링크에는 비밀 열쇠가 들어 있어요. 다른 사람에게 보내지 마세요.</p>'
+  });
+  Logger.log('메일을 보냈어요.');
+}
+
+function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function sheetOf(range) { const m = /^'?(.+?)'?!/.exec(range); return m ? m[1] : ''; }
+function ok(key) { const k = PropertiesService.getScriptProperties().getProperty('KEY'); return k && key === k; }
+
+function doGet(e) {
+  const q = e.parameter || {};
+  if (!ok(q.k)) return out({ error: 'key' });
+  try {
+    if (q.a === 'get') {
+      const ranges = JSON.parse(q.ranges || '[]'), ss = SpreadsheetApp.openById(SHEET_ID);
+      return out({ results: ranges.map(r => {
+        if (READ_OK.indexOf(sheetOf(r)) < 0) return { error: 'range' };
+        try { return { values: ss.getRange(r).getDisplayValues() }; } catch (err) { return { error: String(err) }; }
+      }) });
+    }
+    if (q.a === 'events') {
+      const from = new Date(q.from), to = new Date(q.to);
+      const evs = CalendarApp.getDefaultCalendar().getEvents(from, to).map(ev => ev.isAllDayEvent()
+        ? { summary: ev.getTitle(), location: ev.getLocation(), start: { date: Utilities.formatDate(ev.getAllDayStartDate(), TZ, 'yyyy-MM-dd') } }
+        : { summary: ev.getTitle(), location: ev.getLocation(), start: { dateTime: Utilities.formatDate(ev.getStartTime(), TZ, "yyyy-MM-dd'T'HH:mm:ssXXX") } });
+      return out({ events: evs });
+    }
+    return out({ error: 'action' });
+  } catch (err) { return out({ error: String(err) }); }
+}
+
+function doPost(e) {
+  let b = {};
+  try { b = JSON.parse(e.postData.contents); } catch (err) { return out({ error: 'body' }); }
+  if (!ok(b.k)) return out({ error: 'key' });
+  if (b.a !== 'set' || WRITE_OK.indexOf(sheetOf(b.range)) < 0) return out({ error: 'range' });
+  try {
+    SpreadsheetApp.openById(SHEET_ID).getRange(b.range).setValues(b.values);
+    return out({ ok: true });
+  } catch (err) { return out({ error: String(err) }); }
+}
