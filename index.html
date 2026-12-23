@@ -742,6 +742,7 @@ const scheduled=x=>{const g=x.link&&goals.find(y=>y.name===x.link);const key=g?S
 const CIMG={'큰 그림':['doll.jpg','50% 25%'],'시스템·마인드':['il_line.jpg','50% 20%'],'미모':['makeup.jpg','40% 50%'],'인간관계':['il_cafe.jpg','70% 55%'],'재력':['pinkroom.jpg','50% 30%'],'커리어':['backstage.jpg','50% 25%'],'기타':['il_kitchen.jpg','50% 30%']};
 const notNow=x=>{const s=stOf0(x);if(!['병원 정함','미룸'].includes(s))return false;const g=x.link&&goals.find(y=>y.name===x.link);if(!g)return false;const key=String(g.name).split(' ')[0];
   const nt=todos.filter(t=>t.st!=='완료'&&(t.cat.includes(key)||t.name.includes(key))).map(t=>pd(t.due)).filter(Boolean).sort((a,b)=>a-b)[0];const lim=addD(local(new Date())<SAVE_START?SAVE_START:local(new Date()),60);return !nt||nt>lim};
+const OPS=['운영','1분기 하나씩','스케줄링','루틴 점검','방법','태도'];
 const AUTO=['다니는 중','병원 정함','진행 중','루틴','완료','미룸','목표'];
 function renderCats(){renderCatsIn('cats',g=>!BIGV.includes(g.big),'catMeta','home');renderCatsIn('cats2',()=>true,null,'dash');renderWeek()}
 function renderWeek(){if($('sunCard')){const d=local(new Date()).getDay(), cw=saves.find(x=>pd(x.date)>=addD(monOf(local(new Date())),6));const show=d===0||(d===1&&cw&&cw.amt==null);$('s-sun').hidden=!show;if(show)$('sunCard').innerHTML=saveCard().replace('이번 주 목표 <small>','양악 저축 · 이번 주 목표 <small>')}
@@ -751,7 +752,7 @@ function renderWeek(){if($('sunCard')){const d=local(new Date()).getDay(), cw=sa
 function renderCatsIn(id,keep,metaId,mode){
   if(!$(id))return;
   if(!list.length){$(id).innerHTML='<p class="hint">시트에 \'전체 목록\' 탭이 없어요.</p>';return}
-  const src=mode==='home'?list.filter(x=>x.big==='미모'?(!['루틴','다니는 중'].includes(stOf0(x))&&!notNow(x)):(!AUTO.includes(stOf0(x))&&!scheduled(x))):list;
+  const src=mode==='home'?list.filter(x=>!OPS.includes(x.sub)&&(x.big==='미모'?(/양악/.test(x.name)||['시작 전','탐색 중',''].includes(stOf0(x)||'')):(!AUTO.includes(stOf0(x))&&!scheduled(x)))):list;
   const groups=[];src.forEach(x=>{let g=groups.find(y=>y.big===x.big);if(!g){g={big:x.big,items:[]};groups.push(g)}g.items.push(x)});
   let closed={};try{closed=JSON.parse(localStorage.getItem('rt_closed')||'{}')}catch(e){}
   const stOf=stOf0;
