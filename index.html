@@ -689,6 +689,7 @@ function hItem(g,x){
   const key=String(g.name).split(' ')[0], wk=weekTodos(t=>t.cat.includes(key)||t.name.includes(key));
   const nt=todos.filter(t=>t.st!=='완료'&&(t.cat.includes(key)||t.name.includes(key))).sort((a,b)=>a.due.localeCompare(b.due))[0];
   const pg=goalProg(g);
+  if(g.name.includes('양악')&&pg)return `<div class="g hi"><b>${esc(x.name)}</b><button class="${cls}" data-g="${g.row}">${esc(g.st)}</button><div class="gb"><span class="bar"><i style="width:${pg.p||0}%"></i></span><span>${esc(pg.txt)}</span></div><div class="nx">매주 일요일 밤 9시 입력</div></div>`;
   const body=nt?`<div class="nx">다음: ${esc(nt.name)} · ${mdy(nt.due)}까지</div>`:(pg&&pg.txt?`<div class="nx">${esc(pg.txt)}</div>`:'');
   return `<div class="g hi ${g.st==='완료'?'done':''}"><b>${esc(x.name)}</b><button class="${cls}" data-g="${g.row}">${esc(g.st)}</button>${stg}${body}${x.memo?`<div class="nx soft">${esc(x.memo)}</div>`:''}</div>`}
 const LST=['시작 전','진행 중','완료'];
@@ -705,7 +706,7 @@ function renderWeek(){if($('sunCard')){const d=local(new Date()).getDay(), cw=sa
 function renderCatsIn(id,keep,metaId,mode){
   if(!$(id))return;
   if(!list.length){$(id).innerHTML='<p class="hint">시트에 \'전체 목록\' 탭이 없어요.</p>';return}
-  const src=mode==='home'?list.filter(x=>!AUTO.includes(stOf0(x))&&!scheduled(x)):list;
+  const src=mode==='home'?list.filter(x=>x.big==='미모'?stOf0(x)!=='루틴':(!AUTO.includes(stOf0(x))&&!scheduled(x))):list;
   const groups=[];src.forEach(x=>{let g=groups.find(y=>y.big===x.big);if(!g){g={big:x.big,items:[]};groups.push(g)}g.items.push(x)});
   let closed={};try{closed=JSON.parse(localStorage.getItem('rt_closed')||'{}')}catch(e){}
   const stOf=stOf0;
