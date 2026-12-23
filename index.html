@@ -371,15 +371,7 @@ html{scroll-behavior:smooth}
         <div class="row"><input id="memo" type="text" placeholder="오늘 한 줄" maxlength="80"><button id="saveM">저장</button></div>
         <p class="hint">오늘 기분, 잘한 것, 내일 할 것 중 하나만</p>
       </section>
-  <section id="s-mood">
-    <h3><span class="sh"><img class="cameo" src="img/il_line.jpg" alt="" style="object-position:50% 20%"><span><span class="no">09</span><span class="tt">무드</span></span></span><small>7.5의 여자</small></h3>
-    <div class="mood">
-      <img class="sk" src="img/il_outfit.jpg" alt="블랙 드레스와 소품 그림" loading="lazy" style="object-position:50% 45%">
-      <img class="sk" src="img/il_line.jpg" alt="꽃무늬 드레스 펜 드로잉" loading="lazy">
-      <img class="sk" src="img/il_cafe.jpg" alt="카페의 두 여자 그림" loading="lazy" style="object-position:70% 55%">
-    </div>
-    <img class="trio" src="img/trio.png" alt="블론드와 브루넷 인형 세 명의 얼굴" loading="lazy">
-  </section>
+  
   </div>
   <div class="pane" data-p="dash">
   <section id="s-big"><h3><span class="sh"><span><span class="tt">2027 전체 목록</span></span></span></h3><div id="cats2"></div></section>
@@ -409,6 +401,15 @@ html{scroll-behavior:smooth}
         <h3><span class="sh"><img class="cameo" src="img/backstage.jpg" alt="" style="object-position:50% 25%"><span><span class="no">06</span><span class="tt"><span id="planTitle">이번 달 계획</span></span></span></span><small>로드맵 탭</small></h3>
         <dl class="plan" id="plan"><div><dd>불러오는 중…</dd></div></dl>
       </section>
+  <section id="s-mood">
+    <h3><span class="sh"><img class="cameo" src="img/il_line.jpg" alt="" style="object-position:50% 20%"><span><span class="no">09</span><span class="tt">무드</span></span></span><small>7.5의 여자</small></h3>
+    <div class="mood">
+      <img class="sk" src="img/il_outfit.jpg" alt="블랙 드레스와 소품 그림" loading="lazy" style="object-position:50% 45%">
+      <img class="sk" src="img/il_line.jpg" alt="꽃무늬 드레스 펜 드로잉" loading="lazy">
+      <img class="sk" src="img/il_cafe.jpg" alt="카페의 두 여자 그림" loading="lazy" style="object-position:70% 55%">
+    </div>
+    <img class="trio" src="img/trio.png" alt="블론드와 브루넷 인형 세 명의 얼굴" loading="lazy">
+  </section>
   </div>
 </main>
 <footer><span>2027 퍼스널 브랜딩 · 7.5의 여자 되기</span><a href="https://docs.google.com/spreadsheets/d/19A9kOaqz0FM82iAjbp3vjtq4vcNVlOSyo40NLdWnMF4/edit">구글 시트 ↗</a></footer>
@@ -693,6 +694,8 @@ function hItem(g,x){
 const LST=['시작 전','진행 중','완료'];
 const BIGV=['큰 그림','시스템·마인드'];
 const stOf0=x=>{const g=x.link&&goals.find(y=>y.name===x.link);return g?g.st:x.st};
+const scheduled=x=>{const g=x.link&&goals.find(y=>y.name===x.link);const key=g?String(g.name).split(' ')[0]:'';
+  return todos.some(t=>t.st!=='완료'&&(g?(t.cat.includes(key)||t.name.includes(key)):(x.sub&&t.cat===x.sub)))};
 const AUTO=['병원 정함','진행 중','루틴','완료','미룸','목표'];
 function renderCats(){renderCatsIn('cats',g=>!BIGV.includes(g.big),'catMeta','home');renderCatsIn('cats2',()=>true,null,'dash');renderWeek()}
 function renderWeek(){if(!$('week'))return;const wk=weekTodos(()=>true);
@@ -701,7 +704,7 @@ function renderWeek(){if(!$('week'))return;const wk=weekTodos(()=>true);
 function renderCatsIn(id,keep,metaId,mode){
   if(!$(id))return;
   if(!list.length){$(id).innerHTML='<p class="hint">시트에 \'전체 목록\' 탭이 없어요.</p>';return}
-  const src=mode==='home'?list.filter(x=>!AUTO.includes(stOf0(x))):list;
+  const src=mode==='home'?list.filter(x=>!AUTO.includes(stOf0(x))&&!scheduled(x)):list;
   const groups=[];src.forEach(x=>{let g=groups.find(y=>y.big===x.big);if(!g){g={big:x.big,items:[]};groups.push(g)}g.items.push(x)});
   let closed={};try{closed=JSON.parse(localStorage.getItem('rt_closed')||'{}')}catch(e){}
   const stOf=stOf0;
