@@ -220,6 +220,30 @@ html{scroll-behavior:smooth}
 .gsum{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .gsum span{font-size:12.5px;border:1px solid var(--hair);border-radius:99px;padding:4px 10px}
 .gsum b{font-weight:600}
+
+.seg{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);font:500 12.5px "Noto Sans KR",sans-serif;padding:6px 12px;cursor:pointer}
+.seg button.on{background:var(--noir);color:var(--onnoir)}
+.tdsum{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:13px;color:var(--soft)}
+.tdsum b{font:500 22px "Noto Serif KR",serif;color:var(--ink)}
+.tdsum .bar{flex:1;height:6px;border-radius:3px;background:var(--hair);overflow:hidden}.tdsum .bar i{display:block;height:100%;background:var(--rose)}
+.td{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--hair)}
+.td b{font-weight:500;font-size:15px}
+.td small{font-size:12.5px;color:var(--soft)}
+.td small .late{color:var(--cherry);font-weight:600}
+.td .act{grid-row:1/span 2;grid-column:2;display:flex;gap:6px}
+.td .act button{height:32px;min-width:52px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 13px "Noto Sans KR",sans-serif;padding:0 10px;cursor:pointer}
+.td .act button.on{background:var(--rose);border-color:var(--rose);color:var(--onrose)}
+.td .q{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--soft)}
+.td .q span:first-child{flex:1;height:5px;border-radius:3px;background:var(--hair);overflow:hidden}.td .q i{display:block;height:100%;background:var(--rose)}
+.td.done b{text-decoration:line-through;text-decoration-color:var(--rose);color:var(--soft)}
+.dots7{grid-column:1/-1;display:flex;gap:4px;align-items:center;margin-top:4px}
+.dots7 i{flex:1;height:6px;border-radius:3px;background:var(--hair)}
+.dots7 i.on{background:var(--rose)}.dots7 i.now{background:var(--rose);opacity:.45}
+.stg{grid-column:1/-1;display:flex;justify-content:space-between;font-size:10.5px;color:var(--soft)}
+.stg .cur{color:var(--rose);font-weight:600}
+.nx{grid-column:1/-1;font-size:12.5px;margin-top:2px}
+.nx .late{color:var(--cherry);font-weight:600}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rate i,.item button,.hero img{transition:none}}
 </style>
 </head>
@@ -240,28 +264,34 @@ html{scroll-behavior:smooth}
 </header>
 <main>
   <nav class="hl" aria-label="바로 가기">
-    <a href="#s-items" class="on"><span><img src="img/makeup.jpg" alt="" style="object-position:40% 50%"></span>오늘 할 일</a>
+    <a href="#s-items" class="on"><span><img src="img/makeup.jpg" alt="" style="object-position:40% 50%"></span>루틴</a>
+    <a href="#s-todo"><span><img src="img/il_cafe.jpg" alt="" style="object-position:70% 55%"></span>할 일</a>
     <a href="#s-goal"><span><img src="img/il_outfit.jpg" alt="" style="object-position:50% 40%"></span>미모 진행</a>
     <a href="#s-cal"><span><img src="img/brunette.jpg" alt="" style="object-position:50% 25%"></span>달력</a>
     <a href="#s-dash"><span><img src="img/il_kitchen.jpg" alt="" style="object-position:50% 30%"></span>한눈에</a>
-    <a href="#s-memo"><span><img src="img/pinkroom.jpg" alt="" style="object-position:50% 30%"></span>메모</a>
     <a href="#s-plan"><span><img src="img/backstage.jpg" alt="" style="object-position:50% 25%"></span>이번 달</a>
   </nav>
   <p class="note" id="err"></p>
   <p class="note" id="pre" hidden>루틴은 2027년 1월 1일부터 시작해요. 지금은 1월 1일 화면을 미리 보여 줘요.</p>
   <section id="s-items" style="margin-top:48px">
     <img class="sk lean" src="img/il_brush.jpg" alt="">
-    <h3><span class="sh"><img class="cameo" src="img/makeup.jpg" alt="" style="object-position:40% 50%"><span><span class="no">01</span><span class="tt">오늘 할 일</span></span></span></h3>
+    <h3><span class="sh"><img class="cameo" src="img/makeup.jpg" alt="" style="object-position:40% 50%"><span><span class="no">01</span><span class="tt">오늘 루틴</span></span></span></h3>
     <div class="meta"><span id="itemsMeta">불러오는 중</span><span>한 것만 완료 누르기</span></div>
     <div id="items"><p class="note">구글 시트에서 불러오는 중이에요.</p></div>
   </section>
+  <section id="s-todo">
+    <h3><span class="sh"><img class="cameo" src="img/il_cafe.jpg" alt="" style="object-position:70% 55%"><span><span class="no">02</span><span class="tt">할 일</span></span></span><span class="seg"><button id="tdW" class="on">이번 주</button><button id="tdM">이번 달</button></span></h3>
+    <div class="tdsum" id="tdSum"></div>
+    <div id="todos"><p class="hint">불러오는 중…</p></div>
+    <p class="hint">한 번에 끝나는 일은 완료, 여러 개인 일은 ＋1을 눌러요. 금액은 누르면 입력해요.</p>
+  </section>
   <section id="s-goal">
-    <h3><span class="sh"><img class="cameo" src="img/il_outfit.jpg" alt="" style="object-position:50% 40%"><span><span class="no">02</span><span class="tt">미모 진행</span></span></span><small id="goalMeta"></small></h3>
+    <h3><span class="sh"><img class="cameo" src="img/il_outfit.jpg" alt="" style="object-position:50% 40%"><span><span class="no">03</span><span class="tt">미모 진행</span></span></span><small id="goalMeta"></small></h3>
     <div id="goals"><p class="hint">불러오는 중…</p></div>
     <p class="hint">상태를 누르면 시작 전 → 탐색 중 → 병원 정함 → 진행 중 → 완료로 바뀌어요. 금액·회차는 Claude에게 말하면 고쳐요.</p>
   </section>
   <section id="s-cal">
-    <h3><span class="sh"><img class="cameo" src="img/brunette.jpg" alt="" style="object-position:50% 25%"><span><span class="no">03</span><span class="tt"><span id="calTitle">달력</span></span></span></span><span class="mnav"><button id="mPrev" aria-label="지난달">‹</button><button id="mNext" aria-label="다음 달">›</button></span></h3>
+    <h3><span class="sh"><img class="cameo" src="img/brunette.jpg" alt="" style="object-position:50% 25%"><span><span class="no">04</span><span class="tt"><span id="calTitle">달력</span></span></span></span><span class="mnav"><button id="mPrev" aria-label="지난달">‹</button><button id="mNext" aria-label="다음 달">›</button></span></h3>
     <div class="legend"><span><i class="lg ev"></i>캘린더 일정</span><span><i class="lg cr"></i>병원·예약</span><span><i class="lg du"></i>기한</span><span><i class="lg rt"></i>루틴 달성률</span></div>
     <div class="month" id="month"></div>
     <p class="sub" id="weekTitle">이번 주</p>
@@ -273,7 +303,7 @@ html{scroll-behavior:smooth}
   <div class="cols">
     <div>
       <section id="s-dash">
-        <h3><span class="sh"><img class="cameo" src="img/il_kitchen.jpg" alt="" style="object-position:50% 30%"><span><span class="no">04</span><span class="tt">한눈에</span></span></span><small id="dashVerdict"></small></h3>
+        <h3><span class="sh"><img class="cameo" src="img/il_kitchen.jpg" alt="" style="object-position:50% 30%"><span><span class="no">05</span><span class="tt">한눈에</span></span></span><small id="dashVerdict"></small></h3>
         <div class="kpis" id="kpis"></div>
         <p class="sub">루틴별 이번 달</p>
         <div id="perItem"></div>
@@ -281,25 +311,25 @@ html{scroll-behavior:smooth}
         <div id="beauty"></div>
       </section>
       <section id="s-plan">
-        <h3><span class="sh"><img class="cameo" src="img/backstage.jpg" alt="" style="object-position:50% 25%"><span><span class="no">05</span><span class="tt"><span id="planTitle">이번 달 계획</span></span></span></span><small>로드맵 탭</small></h3>
+        <h3><span class="sh"><img class="cameo" src="img/backstage.jpg" alt="" style="object-position:50% 25%"><span><span class="no">06</span><span class="tt"><span id="planTitle">이번 달 계획</span></span></span></span><small>로드맵 탭</small></h3>
         <dl class="plan" id="plan"><div><dd>불러오는 중…</dd></div></dl>
       </section>
     </div>
     <div>
       <section id="weightBox" hidden>
-        <h3><span class="sh"><img class="cameo" src="img/doll2.jpg" alt="" style="object-position:50% 25%"><span><span class="no">06</span><span class="tt">몸무게</span></span></span><small>월요일 아침 공복</small></h3>
+        <h3><span class="sh"><img class="cameo" src="img/doll2.jpg" alt="" style="object-position:50% 25%"><span><span class="no">07</span><span class="tt">몸무게</span></span></span><small>월요일 아침 공복</small></h3>
         <div class="row"><input id="weight" type="number" inputmode="decimal" step="0.1" placeholder="예: 45.2"><button id="saveW">저장</button></div>
         <p class="hint">목표 43kg · 월요일마다 한 번만 재요</p>
       </section>
       <section id="s-memo">
-        <h3><span class="sh"><img class="cameo" src="img/pinkroom.jpg" alt="" style="object-position:50% 30%"><span><span class="no">07</span><span class="tt">한 줄 메모</span></span></span></h3>
+        <h3><span class="sh"><img class="cameo" src="img/pinkroom.jpg" alt="" style="object-position:50% 30%"><span><span class="no">08</span><span class="tt">한 줄 메모</span></span></span></h3>
         <div class="row"><input id="memo" type="text" placeholder="오늘 한 줄" maxlength="80"><button id="saveM">저장</button></div>
         <p class="hint">오늘 기분, 잘한 것, 내일 할 것 중 하나만</p>
       </section>
     </div>
   </div>
   <section id="s-mood">
-    <h3><span class="sh"><img class="cameo" src="img/il_line.jpg" alt="" style="object-position:50% 20%"><span><span class="no">08</span><span class="tt">무드</span></span></span><small>7.5의 여자</small></h3>
+    <h3><span class="sh"><img class="cameo" src="img/il_line.jpg" alt="" style="object-position:50% 20%"><span><span class="no">09</span><span class="tt">무드</span></span></span><small>7.5의 여자</small></h3>
     <div class="mood">
       <img class="sk" src="img/il_outfit.jpg" alt="블랙 드레스와 소품 그림" loading="lazy" style="object-position:50% 45%">
       <img class="sk" src="img/il_line.jpg" alt="꽃무늬 드레스 펜 드로잉" loading="lazy">
@@ -330,7 +360,8 @@ const START=new Date(2027,0,1), END=new Date(2027,11,31);
 const $=id=>document.getElementById(id);
 let mcp=null, head=[], rows=[], plan=[], cur=null, care=[];
 const CARE="'병원·할 일'", GOAL="'미모 진행'";
-let goals=[];
+let goals=[], todos=[], tdTab='w';
+const TODO="'할 일'";
 
 const local=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
 const dayIdx=d=>Math.round((local(d)-START)/864e5);
@@ -370,7 +401,7 @@ function render(){
   $('weightBox').hidden=!wOn;
   if(wOn&&document.activeElement!==$('weight'))$('weight').value=r[w]||'';
   if(m>0&&document.activeElement!==$('memo'))$('memo').value=r[m]||'';
-  renderPlan();renderCal();renderDash();renderGoals();
+  renderPlan();renderCal();renderDash();renderGoals();renderTodos();
 }
 const pd=s=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(s));return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const dleft=s=>{const d=pd(s);return d?Math.round((d-local(new Date()))/864e5):null};
@@ -387,6 +418,7 @@ function dayItems(d){
   care.forEach(x=>{if(x.st==='완료')return;if([x.where,x.name].some(s=>s&&evT.includes(String(s).split(/[ (]/)[0])))return;
     if(x.next&&ymd(pd(x.next)||new Date(0))===k)out.push({t:'',title:x.name,kind:'cr',care:x});
     else if(!x.next&&x.due&&ymd(pd(x.due)||new Date(0))===k)out.push({t:'',title:x.name+' 기한',kind:'du',care:x});});
+  todos.forEach(x=>{if(evT.includes(x.name.slice(0,4)))return;if(x.st!=='완료'&&x.due&&ymd(pd(x.due)||new Date(0))===k)out.push({t:'',title:x.name,kind:'du',todo:x})});
   return out.sort((a,b)=>(a.t||'00').localeCompare(b.t||'00'));
 }
 const stBtn=x=>{const c=x.st==='예약함'||x.st==='다니는 중'?'s1':x.st==='완료'?'s2':'';return `<button class="${c}" data-r="${x.row}">${esc(x.st)}</button>`};
@@ -452,6 +484,32 @@ function goalProg(x){
   if(tgt>0&&!isNaN(cur)){const p=Math.min(100,Math.round(cur/tgt*100));return{txt:x.unit==='원'?won(cur)+' / '+won(tgt):cur+' / '+tgt+x.unit,p}}
   return null;
 }
+const fmtN=(n,u)=>u==='원'?won(n):n.toLocaleString('ko-KR')+(u||'');
+function renderTodos(){
+  if(!$('todos'))return;
+  const today=local(new Date()), mon=monOf(today), sun=addD(mon,6);
+  const inW=x=>{const d=pd(x.due);return d&&((d>=mon&&d<=sun)||(d<mon&&x.st!=='완료'))};
+  const inM=x=>{const d=pd(x.due);return d&&((d.getFullYear()===today.getFullYear()&&d.getMonth()===today.getMonth())||(d<today&&x.st!=='완료'))};
+  const list=todos.filter(tdTab==='w'?inW:inM).sort((a,b)=>(a.st==='완료')-(b.st==='완료')||a.due.localeCompare(b.due));
+  const dn=list.filter(x=>x.st==='완료').length;
+  $('tdSum').innerHTML=list.length?`<b>${dn}</b>/ ${list.length} 완료<span class="bar"><i style="width:${Math.round(dn/list.length*100)}%"></i></span>`:'';
+  $('todos').innerHTML=list.length?list.map(x=>{
+    const done=x.st==='완료', dl=dleft(x.due), late=!done&&dl<0;
+    const multi=x.tgt>1&&x.unit!=='원', money=x.unit==='원';
+    const btn=money?`<button data-t="${x.row}" data-k="m">입력</button>`:multi&&!done?`<button data-t="${x.row}" data-k="p">＋1</button>`:`<button class="${done?'on':''}" data-t="${x.row}" data-k="d">완료</button>`;
+    const q=(multi||money)?`<div class="q"><span><i style="width:${Math.min(100,Math.round(x.done/x.tgt*100))}%"></i></span><span>${fmtN(x.done,x.unit)} / ${fmtN(x.tgt,x.unit)}</span></div>`:'';
+    return `<div class="td ${done?'done':''}"><b>${esc(x.name)}</b><span class="act">${btn}</span><small>${late?'<span class="late">기한 지남</span> · ':''}${mdy(x.due)}까지 · ${esc(x.cat)}${x.who&&x.who!=='남경'?' · '+esc(x.who):''}</small>${q}</div>`}).join('')
+    :`<p class="hint">${tdTab==='w'?'이번 주':'이번 달'}에 정해진 할 일이 없어요.</p>`;
+}
+async function saveTodo(x,old){
+  renderTodos();renderGoals();renderCal();setSync('저장 중…');
+  try{await mcp.callTool(SERVER,'update_values',{spreadsheetId:SID,range:TODO+'!E'+x.row+':G'+x.row,values:[[x.done,x.unit,x.st]]});setSync('저장됨')}
+  catch(e){Object.assign(x,old);renderTodos();setSync('저장 실패');showErr('저장하지 못했어요. 다시 눌러 주세요.')}}
+function todoAct(row,k){const x=todos.find(y=>y.row===row);if(!x||!mcp)return;const old={done:x.done,st:x.st};
+  if(k==='d'){x.st=x.st==='완료'?'예정':'완료';x.done=x.st==='완료'?x.tgt:0}
+  else if(k==='p'){x.done=Math.min(x.tgt,x.done+1);if(x.done>=x.tgt)x.st='완료'}
+  else if(k==='m'){const v=prompt(`${x.name}: 지금까지 모은 금액 (원)`,String(x.done||''));if(v==null)return;const n=+String(v).replace(/[^0-9]/g,'');if(isNaN(n))return;x.done=n;x.st=n>=x.tgt?'완료':'예정'}
+  saveTodo(x,old)}
 function renderGoals(){
   if(!$('goals'))return;
   if(!goals.length){$('goals').innerHTML='<p class="hint">시트에 \'미모 진행\' 탭이 없어요.</p>';return}
@@ -462,7 +520,12 @@ function renderGoals(){
     if(x.cat!==last){h+=`<p class="gcat">${esc(x.cat)}</p>`;last=x.cat}
     const pg=goalProg(x), cls={'시작 전':'s0','탐색 중':'s1','병원 정함':'s1','진행 중':'s2','완료':'s3','루틴':'s2','미룸':'s0'}[x.st]||'';
     const sub=[x.goal,x.when].filter(Boolean).join(' · ');
-    h+=`<div class="g ${x.st==='완료'?'done':''}"><b>${esc(x.name)}</b><button class="${cls}" data-g="${x.row}">${esc(x.st)}</button><small>${esc(sub)}</small>${pg?`<div class="gb">${pg.p!=null?`<span class="bar"><i style="width:${pg.p}%"></i></span>`:''}<span>${esc(pg.txt)}</span></div>`:''}</div>`});
+    const STG=['손품','후보','상담','결정','수술','회복','완료'], sn=parseInt(x.stage)-1;
+    const stg=isNaN(sn)?'':`<div class="dots7">${STG.map((s,i)=>`<i class="${i<sn?'on':i===sn?'now':''}"></i>`).join('')}</div><div class="stg">${STG.map((s,i)=>`<span class="${i===sn?'cur':''}">${s}</span>`).join('')}</div>`;
+    const key=String(x.name).split(' ')[0], nt=todos.filter(t=>t.st!=='완료'&&(t.cat.includes(key)||t.name.includes(key))).sort((a,b)=>a.due.localeCompare(b.due))[0];
+    const nxT=nt?nt.name:x.nextT, nxD=nt?nt.due:x.nextD, nl=nxD&&dleft(nxD)<0;
+    const nx=nxT&&x.st!=='완료'?`<div class="nx">다음: ${esc(nxT)}${nxD?` · <span class="${nl?'late':''}">${nl?'기한 지남':mdy(nxD)+'까지'}</span>`:''}</div>`:'';
+    h+=`<div class="g ${x.st==='완료'?'done':''}"><b>${esc(x.name)}</b><button class="${cls}" data-g="${x.row}">${esc(x.st)}</button><small>${esc(sub)}</small>${pg?`<div class="gb">${pg.p!=null?`<span class="bar"><i style="width:${pg.p}%"></i></span>`:''}<span>${esc(pg.txt)}</span></div>`:''}${stg}${nx}</div>`});
   $('goals').innerHTML=h;
   $('goalMeta').textContent=`${goals.length}개 중 완료 ${cnt('완료')}`;
 }
@@ -504,15 +567,17 @@ function renderPlan(){
 async function load(){
   setSync('불러오는 중…');
   try{
-    const [a,b,c,g]=await Promise.all([
+    const [a,b,c,g,td]=await Promise.all([
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:TAB+'!A1:O366'}),
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:"'로드맵'!A3:N13"}),
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:CARE+'!A1:I200'}).catch(()=>null),
-      mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:GOAL+'!A1:I100'}).catch(()=>null)]);
+      mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:GOAL+'!A1:L100'}).catch(()=>null),
+      mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:TODO+'!A1:I300'}).catch(()=>null)]);
     const v=vals(a);head=v[0]||[];rows=v.slice(1).map(r=>r.map(x=>String(x)));
     plan=vals(b);
     care=c?vals(c).slice(1).map((r,i)=>({row:i+2,k:r[0]||'',name:r[1]||'',where:r[2]||'',cycle:r[3]||'',due:r[4]||'',next:r[5]||'',st:r[6]||'예정',n:r[7]||'',memo:r[8]||''})).filter(x=>x.name):[];
-    goals=g?vals(g).slice(1).map((r,i)=>({row:i+2,cat:r[0]||'',name:r[1]||'',goal:r[2]||'',when:r[3]||'',st:r[4]||'시작 전',cur:r[5]||'',tgt:r[6]||'',unit:r[7]||'',memo:r[8]||''})).filter(x=>x.name):[];
+    goals=g?vals(g).slice(1).map((r,i)=>({row:i+2,cat:r[0]||'',name:r[1]||'',goal:r[2]||'',when:r[3]||'',st:r[4]||'시작 전',cur:r[5]||'',tgt:r[6]||'',unit:r[7]||'',memo:r[8]||'',stage:r[9]||'',nextT:r[10]||'',nextD:r[11]||''})).filter(x=>x.name):[];
+    todos=td?vals(td).slice(1).map((r,i)=>({row:i+2,due:r[0]||'',cat:r[1]||'',name:r[2]||'',tgt:+String(r[3]||1).replace(/,/g,'')||1,done:+String(r[4]||0).replace(/,/g,'')||0,unit:r[5]||'',st:r[6]||'예정',who:r[7]||'',memo:r[8]||''})).filter(x=>x.name):[];
     setSync('최신');render();loadCal(true);
   }catch(e){setSync('연결 안 됨');showErr('구글 시트를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요. ('+(e?.code||e?.message||'오류')+')')}
 }
@@ -531,9 +596,12 @@ async function cycle(row){const x=care.find(y=>y.row===row);if(!x||!mcp)return;
   setSync('저장 중…');
   try{await mcp.callTool(SERVER,'update_values',{spreadsheetId:SID,range:CARE+'!G'+x.row,values:[[x.st]]});setSync('저장됨')}
   catch(err){x.st=old;renderCal();renderDash();setSync('저장 실패');showErr('저장하지 못했어요. 다시 눌러 주세요.')}}
-document.addEventListener('click',e=>{const gb=e.target.closest('button[data-g]');if(gb){cycleGoal(+gb.dataset.g);return}
+document.addEventListener('click',e=>{const tb=e.target.closest('button[data-t]');if(tb){todoAct(+tb.dataset.t,tb.dataset.k);return}
+  const gb=e.target.closest('button[data-g]');if(gb){cycleGoal(+gb.dataset.g);return}
   const b=e.target.closest('button[data-r]');if(b){cycle(+b.dataset.r);return}
   const c=e.target.closest('[data-d]');if(!c)return;const d=pd(c.dataset.d);sel=d;if(inRange(d)){cur=d;render()}else renderCal();});
+$('tdW').onclick=()=>{tdTab='w';$('tdW').classList.add('on');$('tdM').classList.remove('on');renderTodos()};
+$('tdM').onclick=()=>{tdTab='m';$('tdM').classList.add('on');$('tdW').classList.remove('on');renderTodos()};
 $('mPrev').onclick=()=>{sel=new Date(sel.getFullYear(),sel.getMonth()-1,1);renderCal();loadCal()};
 $('mNext').onclick=()=>{sel=new Date(sel.getFullYear(),sel.getMonth()+1,1);renderCal();loadCal()};
 $('prev').onclick=()=>{const x=new Date(cur);x.setDate(x.getDate()-1);cur=clamp(x);sel=cur;render();loadCal()};
