@@ -303,6 +303,23 @@ html{scroll-behavior:smooth}
 .lsub{font:600 12px "Noto Sans KR",sans-serif;color:var(--rose);margin:16px 0 0;letter-spacing:.04em}
 .lmemo{font-size:12px;color:var(--soft);margin:-4px 0 6px}
 .lgoal{padding:9px 0;border-bottom:1px solid var(--hair)}.lgoal small{display:block;font-size:12px;color:var(--soft)}.lgoal b{font-weight:500;font-size:15px}
+
+.stg1{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:11.5px;color:var(--soft);margin-top:4px}
+.stg1 i{font-style:normal;opacity:.5}.stg1 .on{color:var(--ink)}.stg1 .cur{color:var(--onrose);background:var(--rose);border-radius:99px;padding:1px 7px;font-weight:600}
+.hwk{grid-column:1/-1;margin-top:8px;border-left:2px solid var(--rose);padding-left:10px}
+.hwk>p{margin:0 0 2px;font:600 11.5px "Noto Sans KR",sans-serif;color:var(--rose)}
+.hw1{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
+.hw1 span{min-width:0}.hw1 b{display:block;font-weight:500;font-size:14px}.hw1 small{font-size:12px;color:var(--soft)}.hw1 small.late{color:var(--cherry);font-weight:600}
+.hw1 button{flex:none;height:32px;min-width:52px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 13px "Noto Sans KR",sans-serif;padding:0 10px;cursor:pointer}
+.nx.soft{color:var(--soft)}
+.svc{grid-column:1/-1;margin-top:10px;border:1.5px solid var(--rose);border-radius:16px;padding:14px 16px}
+.svl{margin:0;font-size:13px;font-weight:600;color:var(--rose)}.svl small{font-weight:400;color:var(--soft);margin-left:6px}
+.svt{margin:2px 0 10px;font:500 34px/1.1 "Noto Serif KR",serif}
+.svi{display:flex;gap:8px}
+.svi input{flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:500 17px "Noto Sans KR",sans-serif;background:var(--paper,transparent);color:var(--ink)}
+.svi button{height:46px;padding:0 20px;border-radius:12px;border:0;background:var(--rose);color:var(--onrose);font:600 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.svs{margin:10px 0 0;font-size:13px;color:var(--soft)}
+.svs .ok{color:var(--rose);font-weight:600}.svs .no2{color:var(--cherry);font-weight:600}.svs .wait{color:var(--soft);font-weight:600}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rate i,.item button,.hero img{transition:none}}
 </style>
 </head>
@@ -558,7 +575,7 @@ function renderTodos(){
     :`<p class="hint">${tdTab==='w'?'이번 주':'이번 달'}에 정해진 할 일이 없어요.</p>`;
 }
 async function saveTodo(x,old){
-  renderTodos();renderGoals();renderCal();renderScore();renderHist();setSync('저장 중…');
+  renderTodos();renderGoals();renderCal();renderScore();renderHist();renderCats();setSync('저장 중…');
   try{await mcp.callTool(SERVER,'update_values',{spreadsheetId:SID,range:TODO+'!E'+x.row+':G'+x.row,values:[[x.done,x.unit,x.st]]});setSync('저장됨')}
   catch(e){Object.assign(x,old);renderTodos();setSync('저장 실패');showErr('저장하지 못했어요. 다시 눌러 주세요.')}}
 function todoAct(row,k){const x=todos.find(y=>y.row===row);if(!x||!mcp)return;const old={done:x.done,st:x.st};
@@ -593,6 +610,13 @@ function renderScore(){
     <div class="lb" data-go="dash">할 일</div>${tC(W)}${tC(M)}
     <div class="lb" data-go="dash">양악 저축</div>${sC(eW)}${sC(eM)}`;
 }
+async function saveWeek(row,n){const x=saves.find(y=>y.row===row);if(!x||!mcp)return;const d=pd(x.date);
+  const old={amt:x.amt,at:x.at},nw=new Date(),pad=k=>String(k).padStart(2,'0');
+  x.amt=n;x.at=`${ymd(nw)} ${pad(nw.getHours())}:${pad(nw.getMinutes())}`;renderSurg();renderScore();renderHist();renderGoals();setSync('저장 중…');
+  try{await mcp.callTool(SERVER,'update_values',{spreadsheetId:SID,range:SAVE_T+'!B'+x.row+':D'+x.row,values:[[n,x.tgt,x.at]]});setSync('저장됨');
+    const r=saveRows().find(t=>{const td=pd(t.due);return td&&td.getFullYear()===d.getFullYear()&&td.getMonth()===d.getMonth()});
+    if(r){const o={done:r.done,st:r.st};r.done=n;r.st=n>=r.tgt?'완료':'예정';saveTodo(r,o)}}
+  catch(e){Object.assign(x,old);renderSurg();renderGoals();setSync('저장 실패');showErr('저장하지 못했어요. 다시 눌러 주세요.')}}
 async function inputSave(row){
   if(!mcp)return;const x=saves.find(y=>y.row===row);if(!x)return;const d=pd(x.date);
   const v=prompt(`${d.getMonth()+1}월 ${d.getDate()}일까지 모은 양악 자금 총액 (원)`,String(x.amt??savedNow()??''));if(v==null)return;
@@ -641,6 +665,29 @@ function gItem(x){
     const nxT=nt?nt.name:x.nextT, nxD=nt?nt.due:x.nextD, nl=nxD&&dleft(nxD)<0;
     const nx=nxT&&x.st!=='완료'?`<div class="nx">다음: ${esc(nxT)}${nxD?` · <span class="${nl?'late':''}">${nl?'기한 지남':mdy(nxD)+'까지'}</span>`:''}</div>`:'';
     return `<div class="g ${x.st==='완료'?'done':''}"><b>${esc(x.name)}</b><button class="${cls}" data-g="${x.row}">${esc(x.st)}</button><small>${esc(sub)}</small>${pg?`<div class="gb">${pg.p!=null?`<span class="bar"><i style="width:${pg.p}%"></i></span>`:''}<span>${esc(pg.txt)}</span></div>`:''}${stg}${nx}</div>`}
+function weekTodos(match){const today=local(new Date()),sun=addD(monOf(today),6);
+  return todos.filter(t=>t.st!=='완료'&&!t.name.includes('양악 자금')&&match(t)&&(()=>{const d=pd(t.due);return d&&d<=sun})()).sort((a,b)=>a.due.localeCompare(b.due))}
+function tdLine(x){const late=dleft(x.due)<0,multi=x.tgt>1&&x.unit!=='원';
+  return `<div class="hw1"><span><b>${esc(x.name)}</b><small class="${late?'late':''}">${late?'기한 지남':mdy(x.due)+'까지'}${multi?` · ${x.done}/${x.tgt}${esc(x.unit)}`:''}</small></span><button data-t="${x.row}" data-k="${multi?'p':'d'}">${multi?'＋1':'완료'}</button></div>`}
+function saveCard(){
+  const today=local(new Date()), ref=today<SAVE_START?SAVE_START:today, sun=addD(monOf(ref),6);
+  const cw=saves.find(x=>pd(x.date)>=sun)||saves[saves.length-1];if(!cw)return '';
+  const d=pd(cw.date), amt=cw.amt, ok=amt!=null&&amt>=cw.tgt;
+  const st=amt==null?'<span class="wait">아직 입력 전</span>':ok?'<span class="ok">✓ 목표 달성</span>':`<span class="no2">✕ ${won(cw.tgt-amt)} 부족</span>`;
+  return `<div class="svc"><p class="svl">이번 주 목표 <small>${d.getMonth()+1}/${d.getDate()} (일)까지 모은 총액</small></p>
+    <p class="svt">${won(cw.tgt)}</p>
+    <div class="svi"><input id="svIn" type="text" inputmode="numeric" placeholder="모은 돈 총액 입력 (원)" value="${amt!=null?amt.toLocaleString('ko-KR'):''}"><button data-svsave="${cw.row}">저장</button></div>
+    <p class="svs">${st} · 지금까지 ${won(savedNow())} / 3,000만 원${today<SAVE_START?' · 1월 첫 주부터':''}</p></div>`}
+function hItem(g,x){
+  const cls={'시작 전':'s0','탐색 중':'s1','병원 정함':'s1','진행 중':'s2','완료':'s3','루틴':'s2','미룸':'s0'}[g.st]||'';
+  const STG=['손품','후보','상담','결정','수술','회복','완료'], sn=parseInt(g.stage)-1;
+  const stg=isNaN(sn)?'':`<div class="stg1">${STG.map((s,i)=>`<span class="${i<sn?'on':i===sn?'cur':''}">${s}</span>`).join('<i>›</i>')}</div>`;
+  if(g.name.includes('양악'))return `<div class="g hi"><b>${esc(x.name)}</b><button class="${cls}" data-g="${g.row}">${esc(g.st)}</button>${saveCard()}</div>`;
+  const key=String(g.name).split(' ')[0], wk=weekTodos(t=>t.cat.includes(key)||t.name.includes(key));
+  const nt=todos.filter(t=>t.st!=='완료'&&(t.cat.includes(key)||t.name.includes(key))).sort((a,b)=>a.due.localeCompare(b.due))[0];
+  const pg=goalProg(g);
+  const body=wk.length?`<div class="hwk"><p>이번 주</p>${wk.map(tdLine).join('')}</div>`:nt?`<div class="nx">다음: ${esc(nt.name)} · ${mdy(nt.due)}까지</div>`:(pg&&pg.txt?`<div class="nx">${esc(pg.txt)}</div>`:'');
+  return `<div class="g hi ${g.st==='완료'?'done':''}"><b>${esc(x.name)}</b><button class="${cls}" data-g="${g.row}">${esc(g.st)}</button>${stg}${body}${x.memo?`<div class="nx soft">${esc(x.memo)}</div>`:''}</div>`}
 const LST=['시작 전','진행 중','완료'];
 function renderCats(){
   if(!$('cats'))return;
@@ -657,10 +704,11 @@ function renderCats(){
       const gl=x.link&&goals.find(y=>y.name===x.link);
       const showSub=x.sub&&x.sub!==last&&!(g.items.filter(y=>y.sub===x.sub).length===1&&(x.name.startsWith(x.sub)||x.sub.startsWith(String(x.name).split(' ')[0])));
       if(x.sub!==last){last=x.sub;if(showSub&&x.st!=='목표')body+=`<p class="lsub">${esc(x.sub)}</p>`}
-      if(gl){body+=gItem(gl)+(x.memo?`<p class="lmemo">${esc(x.memo)}</p>`:'');return}
+      if(gl){body+=hItem(gl,x);return}
       if(x.st==='목표'){body+=`<div class="lgoal"><small>${esc(x.sub)}</small><b>${esc(x.name)}</b></div>`;return}
       const cls={'시작 전':'s0','진행 중':'s2','완료':'s3'}[x.st]||'s0';
-      body+=`<div class="g li ${x.st==='완료'?'done':''}"><b>${esc(x.name)}</b><button class="${cls}" data-l="${x.row}">${esc(x.st||'시작 전')}</button>${x.memo?`<div class="nx">${esc(x.memo)}</div>`:''}</div>`;
+      const GEN=['목표','방법','고민','커리어','운영'], wk=x.sub&&!GEN.includes(x.sub)?weekTodos(t=>t.cat===x.sub):[];
+      body+=`<div class="g li ${x.st==='완료'?'done':''}"><b>${esc(x.name)}</b><button class="${cls}" data-l="${x.row}">${esc(x.st||'시작 전')}</button>${wk.length?`<div class="hwk"><p>이번 주</p>${wk.map(tdLine).join('')}</div>`:''}${x.memo?`<div class="nx soft">${esc(x.memo)}</div>`:''}</div>`;
     });
     const sum=goalOnly?'':`<span class="cs">${n}개 · 진행 ${act}${done?` · 완료 ${done}`:''}</span>`;
     return `<details class="cat" data-big="${esc(g.big)}" ${closed[g.big]?'':'open'}><summary><span class="cn">${esc(g.big)}</span>${sum}<span class="cbar"><i style="width:${goalOnly?0:Math.round((done+act*.5)/n*100)}%"></i></span></summary>${body}</details>`}).join('');
@@ -758,6 +806,7 @@ async function cycle(row){const x=care.find(y=>y.row===row);if(!x||!mcp)return;
   catch(err){x.st=old;renderCal();renderDash();setSync('저장 실패');showErr('저장하지 못했어요. 다시 눌러 주세요.')}}
 document.addEventListener('click',e=>{const sb=e.target.closest('button[data-sv]');if(sb){inputSave(+sb.dataset.sv);return}
   const gn=e.target.closest('.g b');if(gn){gn.parentElement.classList.toggle('open');return}
+  const ss=e.target.closest('button[data-svsave]');if(ss){const r=+ss.dataset.svsave,v=$('svIn').value.replace(/[^0-9]/g,'');if(v==='')return;saveWeek(r,+v);return}
   const lb=e.target.closest('button[data-l]');if(lb){cycleList(+lb.dataset.l);return}
   const tb=e.target.closest('button[data-t]');if(tb){todoAct(+tb.dataset.t,tb.dataset.k);return}
   const gb=e.target.closest('button[data-g]');if(gb){cycleGoal(+gb.dataset.g);return}
