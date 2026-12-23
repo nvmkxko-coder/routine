@@ -358,7 +358,7 @@ html{scroll-behavior:smooth}
     <p class="sub" id="weekTitle">이번 주</p>
     <div class="wk" id="wk"></div>
 </section>
-  <section id="s-cats"><h3><span class="sh"><img class="cameo" src="img/il_outfit.jpg" alt="" style="object-position:50% 40%"><span><span class="tt">2027 전체 목록</span></span></span><small id="catMeta"></small></h3><div id="cats"><p class="hint">불러오는 중…</p></div></section>
+  <section id="s-cats"><h3><span class="sh"><img class="cameo" src="img/il_outfit.jpg" alt="" style="object-position:50% 40%"><span><span class="tt">2027 할 일 목록</span></span></span><small id="catMeta"></small></h3><div id="cats"><p class="hint">불러오는 중…</p></div></section>
   <section id="weightBox" hidden>
         <h3><span class="sh"><img class="cameo" src="img/doll2.jpg" alt="" style="object-position:50% 25%"><span><span class="no">07</span><span class="tt">몸무게</span></span></span><small>월요일 아침 공복</small></h3>
         <div class="row"><input id="weight" type="number" inputmode="decimal" step="0.1" placeholder="예: 45.2"><button id="saveW">저장</button></div>
@@ -380,6 +380,7 @@ html{scroll-behavior:smooth}
   </section>
   </div>
   <div class="pane" data-p="dash">
+  <section id="s-big"><h3><span class="sh"><span><span class="tt">큰 그림 · 시스템</span></span></span></h3><div id="cats2"></div></section>
   <section id="s-score">
     <div class="sc" id="score"></div>
   </section>
@@ -689,14 +690,16 @@ function hItem(g,x){
   const body=wk.length?`<div class="hwk"><p>이번 주</p>${wk.map(tdLine).join('')}</div>`:nt?`<div class="nx">다음: ${esc(nt.name)} · ${mdy(nt.due)}까지</div>`:(pg&&pg.txt?`<div class="nx">${esc(pg.txt)}</div>`:'');
   return `<div class="g hi ${g.st==='완료'?'done':''}"><b>${esc(x.name)}</b><button class="${cls}" data-g="${g.row}">${esc(g.st)}</button>${stg}${body}${x.memo?`<div class="nx soft">${esc(x.memo)}</div>`:''}</div>`}
 const LST=['시작 전','진행 중','완료'];
-function renderCats(){
-  if(!$('cats'))return;
-  if(!list.length){$('cats').innerHTML='<p class="hint">시트에 \'전체 목록\' 탭이 없어요.</p>';return}
+const BIGV=['큰 그림','시스템·마인드'];
+function renderCats(){renderCatsIn('cats',g=>!BIGV.includes(g.big),'catMeta');renderCatsIn('cats2',g=>BIGV.includes(g.big),null)}
+function renderCatsIn(id,keep,metaId){
+  if(!$(id))return;
+  if(!list.length){$(id).innerHTML='<p class="hint">시트에 \'전체 목록\' 탭이 없어요.</p>';return}
   const groups=[];list.forEach(x=>{let g=groups.find(y=>y.big===x.big);if(!g){g={big:x.big,items:[]};groups.push(g)}g.items.push(x)});
   let closed={};try{closed=JSON.parse(localStorage.getItem('rt_closed')||'{}')}catch(e){}
   const stOf=x=>{const g=x.link&&goals.find(y=>y.name===x.link);return g?g.st:x.st};
   let tot=0,dn=0;
-  $('cats').innerHTML=groups.map(g=>{
+  $(id).innerHTML=groups.filter(keep).map(g=>{
     const n=g.items.length, sts=g.items.map(stOf), done=sts.filter(s=>s==='완료').length, act=sts.filter(s=>['진행 중','병원 정함','탐색 중','루틴'].includes(s)).length, goalOnly=sts.every(s=>s==='목표');
     if(!goalOnly){tot+=n;dn+=done}
     let last='',body='';
@@ -712,7 +715,7 @@ function renderCats(){
     });
     const sum=goalOnly?'':`<span class="cs">${n}개 · 진행 ${act}${done?` · 완료 ${done}`:''}</span>`;
     return `<details class="cat" data-big="${esc(g.big)}" ${closed[g.big]?'':'open'}><summary><span class="cn">${esc(g.big)}</span>${sum}<span class="cbar"><i style="width:${goalOnly?0:Math.round((done+act*.5)/n*100)}%"></i></span></summary>${body}</details>`}).join('');
-  $('catMeta').textContent=`${tot}개 중 완료 ${dn}`;
+  if(metaId)$(metaId).textContent=`${tot}개 중 완료 ${dn}`;
 }
 async function cycleList(row){const x=list.find(y=>y.row===row);if(!x||!mcp)return;const old=x.st;
   x.st=LST[(LST.indexOf(x.st)+1)%LST.length];renderCats();setSync('저장 중…');
