@@ -480,7 +480,8 @@ function goalProg(x){
   const ci=items.find(i=>String(head[i]).startsWith(key)||(key==='청결'&&String(head[i]).includes('청결'))||(key==='식단'&&String(head[i]).startsWith('메뉴')));
   if(x.name==='미소 셀카'&&ci!=null){const c=rows.filter(r=>r&&r[ci]==='O').length;return{txt:c+' / '+x.tgt+'장',p:Math.min(100,Math.round(c/x.tgt*100))}}
   if(x.st==='루틴'&&ci!=null){let o=0,n=0;mDays.forEach(d=>{const c=row(d)[ci];if(c==='-')return;n++;if(c==='O')o++});return{txt:n?'이번 달 '+Math.round(o/n*100)+'% 완료':'1월 1일부터 기록',p:n?Math.round(o/n*100):0}}
-  const cur=parseFloat(String(x.cur).replace(/,/g,'')),tgt=parseFloat(String(x.tgt).replace(/,/g,''));
+  let cur=parseFloat(String(x.cur).replace(/,/g,''));const tgt=parseFloat(String(x.tgt).replace(/,/g,''));
+  if(x.name.includes('양악')){const m=Math.max(0,...todos.filter(t=>t.name.includes('양악 자금')).map(t=>t.done));if(m>0||isNaN(cur))cur=m}
   if(tgt>0&&!isNaN(cur)){const p=Math.min(100,Math.round(cur/tgt*100));return{txt:x.unit==='원'?won(cur)+' / '+won(tgt):cur+' / '+tgt+x.unit,p}}
   return null;
 }
