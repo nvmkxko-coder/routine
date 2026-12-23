@@ -349,6 +349,13 @@ html{scroll-behavior:smooth}
 .ynow b{color:var(--ink);font-weight:600;font-size:14px}
 .ypl{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--soft)}
 .ypl.on{background:var(--rose);border-color:var(--rose);color:var(--onrose);font-weight:600}
+
+.exg{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;margin-top:8px}
+.exc{display:flex;flex-direction:column;align-items:center;gap:4px}
+.exc small{font-size:10.5px;color:var(--soft);white-space:nowrap}
+.exb{display:block;width:100%;max-width:20px;border:1px solid var(--rose);border-radius:5px;position:relative;overflow:hidden}
+.exb i{position:absolute;left:0;right:0;bottom:0;background:var(--rose)}
+.exc.cur small{color:var(--ink);font-weight:600}.exc.cur .exb{border-width:2px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rate i,.item button,.hero img{transition:none}}
 </style>
 </head>
@@ -415,6 +422,7 @@ html{scroll-behavior:smooth}
 
     <div id="agenda"><p class="hint">불러오는 중…</p></div>
     </section>
+  <section id="s-ex"><h3><span class="sh"><span><span class="tt">운동 늘리기</span></span></span><small id="exNow"></small></h3><div id="ex"></div></section>
   <section id="s-hist"><h3><span class="sh"><span><span class="tt">주·월 달성 기록</span></span></span></h3><div id="hist"></div></section>
   <section id="s-dash">
         <h3><span class="sh"><img class="cameo" src="img/il_kitchen.jpg" alt="" style="object-position:50% 30%"><span><span class="no">05</span><span class="tt">한눈에</span></span></span><small id="dashVerdict"></small></h3>
@@ -504,7 +512,7 @@ function render(){
   $('weightBox').hidden=!wOn;
   if(wOn&&document.activeElement!==$('weight'))$('weight').value=r[w]||'';
   if(m>0&&document.activeElement!==$('memo'))$('memo').value=r[m]||'';
-  renderPlan();renderCal();renderDash();renderGoals();renderTodos();renderScore();renderHist();renderSurg();
+  renderPlan();renderCal();renderDash();renderGoals();renderTodos();renderScore();renderHist();renderEx();renderSurg();
 }
 const pd=s=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(s));return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const dleft=s=>{const d=pd(s);return d?Math.round((d-local(new Date()))/864e5):null};
@@ -606,7 +614,7 @@ function renderTodos(){
     :`<p class="hint">${tdTab==='w'?'이번 주':'이번 달'}에 정해진 할 일이 없어요.</p>`;
 }
 async function saveTodo(x,old){
-  renderTodos();renderGoals();renderCal();renderScore();renderHist();renderCats();setSync('저장 중…');
+  renderTodos();renderGoals();renderCal();renderScore();renderHist();renderEx();renderCats();setSync('저장 중…');
   try{await mcp.callTool(SERVER,'update_values',{spreadsheetId:SID,range:TODO+'!E'+x.row+':G'+x.row,values:[[x.done,x.unit,x.st]]});setSync('저장됨')}
   catch(e){Object.assign(x,old);renderTodos();setSync('저장 실패');showErr('저장하지 못했어요. 다시 눌러 주세요.')}}
 function todoAct(row,k){const x=todos.find(y=>y.row===row);if(!x||!mcp)return;const old={done:x.done,st:x.st};
@@ -674,6 +682,15 @@ function renderSurg(){
     <p class="savv">이번 주(${sun.getMonth()+1}/${sun.getDate()})까지 목표 ${won(eNow)} · ${today<SAVE_START?'<span class="wait">1월부터 시작</span>':ok?'<span class="ok">✓ 맞춤</span>':`<span class="no2">✕ ${won(gap)} 부족</span>`}</p>
     <p class="gcat">${ref.getMonth()+1}월 일요일 점검</p>${wk.map(wrow).join('')}
     <p class="hint">매주 일요일 밤 9시 알림이 오면, 그때까지 모은 총액을 입력해요.</p></div>`;
+}
+function renderEx(){
+  const ei=head.findIndex(h=>String(h).trim().startsWith('운동'));const box=$('ex');if(!box||ei<0)return;
+  const today=local(new Date()),ms=[...Array(12)].map((_,m)=>{const ds=[];for(let d=new Date(2027,m,1);d.getMonth()===m;d=addD(d,1))ds.push(d);
+    const pl=ds.filter(d=>{const c=rows[dayIdx(d)]?.[ei];return c!=='-'}),dn=pl.filter(d=>rows[dayIdx(d)]?.[ei]==='O').length;
+    const wk={};pl.forEach(d=>{const k=ymd(monOf(d));wk[k]=(wk[k]||0)+1});const f=Math.max(0,...Object.values(wk));return{m,p:pl.length,d:dn,f}});
+  const mx=Math.max(...ms.map(x=>x.p),1),cm=today<START?0:today.getFullYear()===2027?today.getMonth():-1;
+  box.innerHTML=`<div class="exg">${ms.map(x=>`<div class="exc ${x.m===cm?'cur':''}"><small>${x.f?'주'+x.f:'쉼'}</small><span class="exb" style="height:${Math.max(3,Math.round(x.p/mx*76))}px"><i style="height:${x.p?Math.round(x.d/x.p*100):0}%"></i></span><small>${x.m+1}월</small></div>`).join('')}</div><p class="hint">막대 높이 = 그달 해야 할 운동 횟수 · 채워진 만큼 = 한 횟수</p>`;
+  const c=ms[cm];$('exNow').textContent=c?`${c.m+1}월 주${c.f} · 완료 ${c.d}/${c.p}회`:'';
 }
 function renderHist(){
   if(!$('hist'))return;
