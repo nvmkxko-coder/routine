@@ -359,8 +359,8 @@ html{scroll-behavior:smooth}
     <p class="sub" id="weekTitle">이번 주</p>
     <div class="wk" id="wk"></div>
 </section>
-  <section id="s-week"><h3><span class="sh"><img class="cameo" src="img/il_cafe.jpg" alt="" style="object-position:70% 55%"><span><span class="tt">이번 주 할 일</span></span></span><small id="weekMeta"></small></h3><div id="week"><p class="hint">불러오는 중…</p></div></section>
-  <section id="s-cats"><h3><span class="sh"><img class="cameo" src="img/il_outfit.jpg" alt="" style="object-position:50% 40%"><span><span class="tt">아직 정할 것</span></span></span><small id="catMeta"></small></h3><div id="cats"><p class="hint">불러오는 중…</p></div></section>
+  <section id="s-sun" hidden><div id="sunCard"></div></section>
+  <section id="s-cats"><h3><span class="sh"><img class="cameo" src="img/il_outfit.jpg" alt="" style="object-position:50% 40%"><span><span class="tt">2027 계획</span></span></span><small id="catMeta"></small></h3><div id="cats"><p class="hint">불러오는 중…</p></div></section>
   <section id="weightBox" hidden>
         <h3><span class="sh"><img class="cameo" src="img/doll2.jpg" alt="" style="object-position:50% 25%"><span><span class="no">07</span><span class="tt">몸무게</span></span></span><small>월요일 아침 공복</small></h3>
         <div class="row"><input id="weight" type="number" inputmode="decimal" step="0.1" placeholder="예: 45.2"><button id="saveW">저장</button></div>
@@ -698,7 +698,8 @@ const scheduled=x=>{const g=x.link&&goals.find(y=>y.name===x.link);const key=g?S
   return todos.some(t=>t.st!=='완료'&&(g?(t.cat.includes(key)||t.name.includes(key)):(x.sub&&t.cat===x.sub)))};
 const AUTO=['병원 정함','진행 중','루틴','완료','미룸','목표'];
 function renderCats(){renderCatsIn('cats',g=>!BIGV.includes(g.big),'catMeta','home');renderCatsIn('cats2',()=>true,null,'dash');renderWeek()}
-function renderWeek(){if(!$('week'))return;const wk=weekTodos(()=>true);
+function renderWeek(){if($('sunCard')){const d=local(new Date()).getDay(), cw=saves.find(x=>pd(x.date)>=addD(monOf(local(new Date())),6));const show=d===0||(d===1&&cw&&cw.amt==null);$('s-sun').hidden=!show;if(show)$('sunCard').innerHTML=saveCard().replace('이번 주 목표 <small>','양악 저축 · 이번 주 목표 <small>')}
+  if(!$('week'))return;const wk=weekTodos(()=>true);
   $('weekMeta').textContent=wk.length?`${wk.length}개 남음`:'';
   $('week').innerHTML=(wk.length?wk.map(tdLine).join(''):'<p class="hint">이번 주에 남은 할 일이 없어요.</p>')+saveCard().replace('class="svc"','class="svc wkc"').replace('이번 주 목표 <small>','양악 저축 · 이번 주 목표 <small>')}
 function renderCatsIn(id,keep,metaId,mode){
@@ -725,7 +726,7 @@ function renderCatsIn(id,keep,metaId,mode){
     });
     const sum=goalOnly?'':`<span class="cs">${n}개 · 진행 ${act}${done?` · 완료 ${done}`:''}</span>`;
     return `<details class="cat" data-big="${esc(mode+g.big)}" ${closed[mode+g.big]||(mode==='dash'&&closed[mode+g.big]!==0)?'':'open'}><summary><span class="cn">${esc(g.big)}</span>${sum}<span class="cbar"><i style="width:${goalOnly?0:Math.round((done+act*.5)/n*100)}%"></i></span></summary>${body}</details>`}).join('');
-  if(metaId)$(metaId).textContent=`${tot}개 중 완료 ${dn}`;
+  if(metaId)$(metaId).textContent=`메모장 순서 · ${tot}개`;
 }
 async function cycleList(row){const x=list.find(y=>y.row===row);if(!x||!mcp)return;const old=x.st;
   x.st=LST[(LST.indexOf(x.st)+1)%LST.length];renderCats();setSync('저장 중…');
