@@ -360,19 +360,25 @@ html{scroll-behavior:smooth}
 .exb i{position:absolute;left:0;right:0;bottom:0;background:var(--rose)}
 .exc.cur small{color:var(--ink);font-weight:600}.exc.cur .exb{border-width:2px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rate i,.item button,.hero img{transition:none}}
-.cy-now{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
-.cy-now b{font:600 22px "Noto Sans KR",sans-serif}
-.cy-now span{font-size:13px;color:var(--soft)}
-.cy-lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin:4px 0 10px}
-.cy-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
-.cy-q{padding:12px 0;border-top:1px solid var(--hair)}
-.cy-qh{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px}
-.cy-bar{position:relative;display:flex;height:22px;border-radius:7px;overflow:hidden;border:1px solid var(--hair)}
-.cy-bar>div{height:100%}
-.cy-pin{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--cherry)}
-.cy-rows{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin-top:8px;font-size:13px}
-.cy-rows .on{font-weight:700;color:var(--cherry)}
-.t-B{background:var(--rose)}.t-C{background:var(--ink)}.t-Y{background:var(--hair)}.t-R{background:var(--chip)}
+.cy-hero{margin:16px 0 18px;padding:18px 18px 16px;border-radius:18px;color:#fff;background:var(--rose)}
+.cy-hero.k-C{background:#171314}.cy-hero.k-Y,.cy-hero.k-R{background:var(--chip);color:var(--ink)}
+.cy-hero p{margin:0;font-size:13px;opacity:.85}
+.cy-hero b{display:block;font:700 30px/1.2 "Noto Sans KR",sans-serif;margin:4px 0 2px}
+.cy-hero .d{font-size:16px;font-weight:600;opacity:1}
+.cy-hero .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.3);margin-top:12px;overflow:hidden}
+.cy-hero.k-Y .bar,.cy-hero.k-R .bar{background:var(--hair)}
+.cy-hero .bar i{display:block;height:100%;background:currentColor}
+.cy-q{padding:14px 0;border-top:1px solid var(--hair)}
+.cy-qh{font-size:13px;color:var(--soft);margin-bottom:8px}
+.cy-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cy-t{border-radius:14px;padding:12px 14px;color:#fff;background:var(--rose);position:relative}
+.cy-t.k-C{background:#171314}
+.cy-t span{display:block;font-size:13px;opacity:.85}
+.cy-t b{display:block;font:700 17px "Noto Sans KR",sans-serif;margin-top:2px}
+.cy-t.on{outline:3px solid var(--cherry);outline-offset:2px}
+.cy-t.on::after{content:"지금";position:absolute;top:10px;right:12px;font-size:11px;font-weight:700;background:#fff;color:var(--cherry);padding:1px 7px;border-radius:9px}
+.cy-sub{margin-top:8px;font-size:13px;color:var(--soft);line-height:1.6}
+.cy-sub .on{color:var(--cherry);font-weight:700}
 </style>
 </head>
 <body style="padding-top:env(safe-area-inset-top)">
@@ -859,25 +865,24 @@ async function cycleGoal(row){const x=goals.find(y=>y.row===row);if(!x||!mcp||x.
   const old=x.st;x.st=GST[(GST.indexOf(x.st)+1)%GST.length];renderGoals();setSync('저장 중…');
   try{await mcp.callTool(SERVER,'update_values',{spreadsheetId:SID,range:GOAL+'!E'+x.row,values:[[x.st]]});setSync('저장됨')}
   catch(e){x.st=old;renderGoals();setSync('저장 실패');showErr('저장하지 못했어요. 다시 눌러 주세요.')}}
-const QCY=[['1사이클','1~3월',[['Y','2026-12-25','2026-12-31'],['B','2027-01-01','2027-01-31'],['Y','2027-02-01','2027-02-07'],['C','2027-02-08','2027-02-28'],['Y','2027-03-01','2027-03-07'],['R','2027-03-08','2027-03-24']]],
-['2사이클','4~6월',[['Y','2027-03-25','2027-03-31'],['B','2027-04-01','2027-04-30'],['Y','2027-05-01','2027-05-07'],['C','2027-05-08','2027-05-31'],['Y','2027-06-01','2027-06-07'],['R','2027-06-08','2027-06-23']]],
-['3사이클','7~9월',[['Y','2027-06-24','2027-06-30'],['B','2027-07-01','2027-07-31'],['Y','2027-08-01','2027-08-07'],['C','2027-08-08','2027-08-31'],['Y','2027-09-01','2027-09-07'],['R','2027-09-08','2027-09-23']]],
-['4사이클','10~12월',[['Y','2027-09-24','2027-09-30'],['B','2027-10-01','2027-10-31'],['Y','2027-11-01','2027-11-07'],['C','2027-11-08','2027-11-30'],['Y','2027-12-01','2027-12-07'],['R','2027-12-08','2027-12-24']]]];
+const QCY=[['1사이클 · 1~3월',[['Y','2026-12-25','2026-12-31'],['B','2027-01-01','2027-01-31'],['Y','2027-02-01','2027-02-07'],['C','2027-02-08','2027-03-10'],['Y','2027-03-11','2027-03-17'],['R','2027-03-18','2027-03-24']]],
+['2사이클 · 4~6월',[['Y','2027-03-25','2027-03-31'],['B','2027-04-01','2027-04-30'],['Y','2027-05-01','2027-05-07'],['C','2027-05-08','2027-06-07'],['Y','2027-06-08','2027-06-14'],['R','2027-06-15','2027-06-23']]],
+['3사이클 · 7~9월',[['Y','2027-06-24','2027-06-30'],['B','2027-07-01','2027-07-31'],['Y','2027-08-01','2027-08-07'],['C','2027-08-08','2027-09-07'],['Y','2027-09-08','2027-09-14'],['R','2027-09-15','2027-09-23']]],
+['4사이클 · 10~12월',[['Y','2027-09-24','2027-09-30'],['B','2027-10-01','2027-10-31'],['Y','2027-11-01','2027-11-07'],['C','2027-11-08','2027-12-08'],['Y','2027-12-09','2027-12-15'],['R','2027-12-16','2027-12-24']]]];
 const CYN={B:'뷰티',C:'커리어',Y:'여유',R:'휴식·재정비'};
 function renderCycle(){
   const t=local(new Date()),md=d=>`${d.getMonth()+1}/${d.getDate()}`,dd=(a,b)=>Math.round((b-a)/864e5);
-  const all=QCY.flatMap(q=>q[2].map(p=>({k:p[0],a:pd(p[1]),b:pd(p[2])})));
-  const cur=all.find(p=>t>=p.a&&t<=p.b),nx=all.find(p=>p.a>t);
-  let top='';
-  if(cur)top=`<b>지금 ${CYN[cur.k]} 기간</b><span>${md(cur.a)}~${md(cur.b)} · ${dd(t,cur.b)+1}일 남음${nx?` · 다음 ${CYN[nx.k]} ${md(nx.a)}부터`:''}</span>`;
-  else if(nx)top=`<b>다음: ${CYN[nx.k]} ${md(nx.a)}부터</b><span>D-${dd(t,nx.a)}</span>`;
-  const lg=['B','C','Y','R'].map(k=>`<span><i class="t-${k}"></i>${CYN[k]}</span>`).join('');
-  const qs=QCY.map(([n,m,ps])=>{const s=pd(ps[0][1]),e=pd(ps[ps.length-1][2]),L=dd(s,e)+1;
-    const segs=ps.map(p=>`<div class="t-${p[0]}" style="width:${(dd(pd(p[1]),pd(p[2]))+1)/L*100}%"></div>`).join('');
-    const pin=t>=s&&t<=e?`<div class="cy-pin" style="left:${dd(s,t)/L*100}%"></div>`:'';
-    const rows=ps.map(p=>{const a=pd(p[1]),b=pd(p[2]),on=t>=a&&t<=b?' class="on"':'';return `<span${on}>${CYN[p[0]]}</span><span${on}>${md(a)} ~ ${md(b)} · ${dd(a,b)+1}일</span>`}).join('');
-    return `<div class="cy-q"><div class="cy-qh"><span>${n}</span><span style="color:var(--soft);font-weight:400">${m}</span></div><div class="cy-bar">${segs}${pin}</div><div class="cy-rows">${rows}</div></div>`}).join('');
-  document.getElementById('cycle').innerHTML=`<div class="cy-now">${top}</div><div class="cy-lg">${lg}</div>${qs}`;
+  const P=p=>({k:p[0],a:pd(p[1]),b:pd(p[2])}),all=QCY.flatMap(q=>q[1].map(P)),isOn=p=>t>=p.a&&t<=p.b;
+  const cur=all.find(isOn),nx=all.find(p=>p.a>t);
+  let hero;
+  if(cur){const L=dd(cur.a,cur.b)+1,g=dd(cur.a,t)+1;
+    hero=`<div class="cy-hero k-${cur.k}"><p>지금</p><b>${CYN[cur.k]} 기간</b><p class="d">${md(cur.a)} ~ ${md(cur.b)} · ${L-g+1}일 남음</p><div class="bar"><i style="width:${g/L*100}%"></i></div>${nx?`<p style="margin-top:10px">다음 · ${CYN[nx.k]} ${md(nx.a)}부터</p>`:''}</div>`}
+  else hero=nx?`<div class="cy-hero k-${nx.k}"><p>다음</p><b>${CYN[nx.k]} 기간</b><p class="d">${md(nx.a)}부터 · D-${dd(t,nx.a)}</p></div>`:'';
+  const qs=QCY.map(([n,ps])=>{const X=ps.map(P),B=X.find(p=>p.k==='B'),C=X.find(p=>p.k==='C');
+    const tile=p=>`<div class="cy-t k-${p.k}${isOn(p)?' on':''}"><span>${CYN[p.k]} · ${dd(p.a,p.b)+1}일</span><b>${md(p.a)} ~ ${md(p.b)}</b></div>`;
+    const s=k=>X.filter(p=>p.k===k).map(p=>`<span${isOn(p)?' class="on"':''}>${md(p.a)}~${md(p.b)}</span>`).join(' · ');
+    return `<div class="cy-q"><div class="cy-qh">${n}</div><div class="cy-two">${tile(B)}${tile(C)}</div><div class="cy-sub">여유 ${s('Y')}<br>휴식·재정비 ${s('R')}</div></div>`}).join('');
+  document.getElementById('cycle').innerHTML=hero+qs;
 }
 try{renderCycle()}catch(e){}
 function renderDash(){
