@@ -376,6 +376,13 @@ html{scroll-behavior:smooth}
 .cy-lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin:14px 0 0 34px;color:var(--soft)}
 .cy-lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .w1{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin-top:12px;font-size:14px}.w1 b{font-weight:600;white-space:nowrap}.w1 span{color:var(--soft)}
+.exw{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
+.exd{text-align:center;padding:8px 0;border-radius:10px;border:1px solid var(--hair);color:var(--soft);font-size:12px}
+.exd span{display:block;font-weight:600;font-size:13px}.exd small{display:block;font-size:10.5px}
+.exd b{display:block;margin-top:6px;font-size:11.5px;min-height:15px;font-weight:700}
+.exd.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.exd.ok{background:var(--chip);border-color:var(--rose);color:var(--rose)}
+.exd.now{outline:2px solid var(--cherry);outline-offset:1px}
 </style>
 </head>
 <body style="padding-top:env(safe-area-inset-top)">
@@ -410,8 +417,12 @@ html{scroll-behavior:smooth}
     <h3><span class="sh"><img class="cameo" src="img/il_kitchen.jpg" alt="" style="object-position:50% 30%"><span><span class="no">02</span><span class="tt">오늘 할 일</span></span></span><small id="tdMeta"></small></h3>
     <div id="tdList"><p class="hint">불러오는 중…</p></div>
   </section>
+  <section id="s-ex">
+    <h3><span class="sh"><img class="cameo" src="img/il_outfit.jpg" alt="" style="object-position:50% 25%"><span><span class="no">03</span><span class="tt">이번 주 운동</span></span></span><small id="exwMeta"></small></h3>
+    <div class="exw" id="exw"></div>
+  </section>
   <section id="s-cal">
-    <h3><span class="sh"><img class="cameo" src="img/brunette.jpg" alt="" style="object-position:50% 25%"><span><span class="no">03</span><span class="tt"><span id="calTitle">달력</span></span></span></span><span class="mnav"><button id="mPrev" aria-label="지난달">‹</button><button id="mNext" aria-label="다음 달">›</button></span></h3>
+    <h3><span class="sh"><img class="cameo" src="img/brunette.jpg" alt="" style="object-position:50% 25%"><span><span class="no">04</span><span class="tt"><span id="calTitle">달력</span></span></span></span><span class="mnav"><button id="mPrev" aria-label="지난달">‹</button><button id="mNext" aria-label="다음 달">›</button></span></h3>
     <div class="legend"><span><i class="lg ev"></i>캘린더 일정</span><span><i class="lg cr"></i>병원·예약</span><span><i class="lg du"></i>기한</span><span><i class="lg rt"></i>루틴 달성률</span></div>
     <div class="month" id="month"></div>
     <p class="sub" id="weekTitle">이번 주</p>
@@ -813,7 +824,14 @@ const tdClean=n=>String(n).replace(/^[①-⑳]\s*/,'').replace(/\s*\((\d+시간|
 function renderTd(){if(!$('tdList'))return;const L=todayTasks();const dn=L.filter(t=>t.st==='완료').length;
   $('tdMeta').textContent=L.length?`${dn} / ${L.length} 완료`:'';
   $('tdList').innerHTML=L.length?L.map(x=>tdRow({...x,name:tdClean(x.name)})).join(''):'<p class="hint">오늘 할 일은 없어요.</p>'}
-function renderCats(){renderTd();renderCatsIn('cats',g=>!BIGV.includes(g.big),'catMeta','home');renderCatsIn('cats2',()=>true,null,'dash');renderWeek()}
+function renderExw(){if(!$('exw')||!head.length)return;const xi=head.findIndex(h=>String(h).trim()==='운동');if(xi<0)return;
+  const t=local(new Date()),ref=t<START?START:t,m=monOf(ref),W='월화수목금토일';let n=0,dn=0;
+  const cells=[...Array(7)].map((_,k)=>{const d=addD(m,k),inr=inRange(d),v=inr?String(row(d)[xi]??''):'-',on=inr&&v!=='-';if(on){n++;if(v)dn++}
+    const kind=d.getDay()===6?'필라테스':'발레';
+    return `<div class="exd${on?' on':''}${+d===+ref?' now':''}${on&&v?' ok':''}"><span>${W[k]}</span><small>${d.getMonth()+1}/${d.getDate()}</small><b>${on?(v?'완료':kind):''}</b></div>`}).join('');
+  $('exwMeta').textContent=n?`주 ${n}회 · ${dn} / ${n} 완료`:'';
+  $('exw').innerHTML=n?cells:'<p class="hint">이번 주는 쉬는 주예요.</p>'}
+function renderCats(){renderTd();renderExw();renderCatsIn('cats',g=>!BIGV.includes(g.big),'catMeta','home');renderCatsIn('cats2',()=>true,null,'dash');renderWeek()}
 function renderWeek(){if($('sunCard')){const d=local(new Date()).getDay(), cw=saves.find(x=>pd(x.date)>=addD(monOf(local(new Date())),6));const show=d===0||(d===1&&cw&&cw.amt==null);$('s-sun').hidden=!show;if(show)$('sunCard').innerHTML=saveCard().replace('이번 주 목표 <small>','양악 저축 · 이번 주 목표 <small>')}
   if(!$('week'))return;const wk=weekTodos(()=>true);
   $('weekMeta').textContent=wk.length?`${wk.length}개 남음`:'';
