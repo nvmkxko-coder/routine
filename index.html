@@ -360,6 +360,19 @@ html{scroll-behavior:smooth}
 .exb i{position:absolute;left:0;right:0;bottom:0;background:var(--rose)}
 .exc.cur small{color:var(--ink);font-weight:600}.exc.cur .exb{border-width:2px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rate i,.item button,.hero img{transition:none}}
+.cy-now{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+.cy-now b{font:600 22px "Noto Sans KR",sans-serif}
+.cy-now span{font-size:13px;color:var(--soft)}
+.cy-lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin:4px 0 10px}
+.cy-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.cy-q{padding:12px 0;border-top:1px solid var(--hair)}
+.cy-qh{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px}
+.cy-bar{position:relative;display:flex;height:22px;border-radius:7px;overflow:hidden;border:1px solid var(--hair)}
+.cy-bar>div{height:100%}
+.cy-pin{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--cherry)}
+.cy-rows{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin-top:8px;font-size:13px}
+.cy-rows .on{font-weight:700;color:var(--cherry)}
+.t-B{background:var(--rose)}.t-C{background:var(--ink)}.t-Y{background:var(--hair)}.t-R{background:var(--chip)}
 </style>
 </head>
 <body style="padding-top:env(safe-area-inset-top)">
@@ -411,6 +424,7 @@ html{scroll-behavior:smooth}
   
   </div>
   <div class="pane" data-p="dash">
+  <section id="s-cycle"><h3><span class="sh"><span><span class="tt">2027 사이클</span></span></span><small>뷰티 · 커리어 · 휴식</small></h3><div id="cycle"></div></section>
   <section id="s-big"><h3><span class="sh"><span><span class="tt">2027 전체 목록</span></span></span></h3><div id="cats2"></div></section>
   <section id="s-score">
     <div class="sc" id="score"></div>
@@ -845,7 +859,29 @@ async function cycleGoal(row){const x=goals.find(y=>y.row===row);if(!x||!mcp||x.
   const old=x.st;x.st=GST[(GST.indexOf(x.st)+1)%GST.length];renderGoals();setSync('저장 중…');
   try{await mcp.callTool(SERVER,'update_values',{spreadsheetId:SID,range:GOAL+'!E'+x.row,values:[[x.st]]});setSync('저장됨')}
   catch(e){x.st=old;renderGoals();setSync('저장 실패');showErr('저장하지 못했어요. 다시 눌러 주세요.')}}
+const QCY=[['1사이클','1~3월',[['Y','2026-12-25','2026-12-31'],['B','2027-01-01','2027-01-31'],['Y','2027-02-01','2027-02-07'],['C','2027-02-08','2027-02-28'],['Y','2027-03-01','2027-03-07'],['R','2027-03-08','2027-03-24']]],
+['2사이클','4~6월',[['Y','2027-03-25','2027-03-31'],['B','2027-04-01','2027-04-30'],['Y','2027-05-01','2027-05-07'],['C','2027-05-08','2027-05-31'],['Y','2027-06-01','2027-06-07'],['R','2027-06-08','2027-06-23']]],
+['3사이클','7~9월',[['Y','2027-06-24','2027-06-30'],['B','2027-07-01','2027-07-31'],['Y','2027-08-01','2027-08-07'],['C','2027-08-08','2027-08-31'],['Y','2027-09-01','2027-09-07'],['R','2027-09-08','2027-09-23']]],
+['4사이클','10~12월',[['Y','2027-09-24','2027-09-30'],['B','2027-10-01','2027-10-31'],['Y','2027-11-01','2027-11-07'],['C','2027-11-08','2027-11-30'],['Y','2027-12-01','2027-12-07'],['R','2027-12-08','2027-12-24']]]];
+const CYN={B:'뷰티',C:'커리어',Y:'여유',R:'휴식·재정비'};
+function renderCycle(){
+  const t=local(new Date()),md=d=>`${d.getMonth()+1}/${d.getDate()}`,dd=(a,b)=>Math.round((b-a)/864e5);
+  const all=QCY.flatMap(q=>q[2].map(p=>({k:p[0],a:pd(p[1]),b:pd(p[2])})));
+  const cur=all.find(p=>t>=p.a&&t<=p.b),nx=all.find(p=>p.a>t);
+  let top='';
+  if(cur)top=`<b>지금 ${CYN[cur.k]} 기간</b><span>${md(cur.a)}~${md(cur.b)} · ${dd(t,cur.b)+1}일 남음${nx?` · 다음 ${CYN[nx.k]} ${md(nx.a)}부터`:''}</span>`;
+  else if(nx)top=`<b>다음: ${CYN[nx.k]} ${md(nx.a)}부터</b><span>D-${dd(t,nx.a)}</span>`;
+  const lg=['B','C','Y','R'].map(k=>`<span><i class="t-${k}"></i>${CYN[k]}</span>`).join('');
+  const qs=QCY.map(([n,m,ps])=>{const s=pd(ps[0][1]),e=pd(ps[ps.length-1][2]),L=dd(s,e)+1;
+    const segs=ps.map(p=>`<div class="t-${p[0]}" style="width:${(dd(pd(p[1]),pd(p[2]))+1)/L*100}%"></div>`).join('');
+    const pin=t>=s&&t<=e?`<div class="cy-pin" style="left:${dd(s,t)/L*100}%"></div>`:'';
+    const rows=ps.map(p=>{const a=pd(p[1]),b=pd(p[2]),on=t>=a&&t<=b?' class="on"':'';return `<span${on}>${CYN[p[0]]}</span><span${on}>${md(a)} ~ ${md(b)} · ${dd(a,b)+1}일</span>`}).join('');
+    return `<div class="cy-q"><div class="cy-qh"><span>${n}</span><span style="color:var(--soft);font-weight:400">${m}</span></div><div class="cy-bar">${segs}${pin}</div><div class="cy-rows">${rows}</div></div>`}).join('');
+  document.getElementById('cycle').innerHTML=`<div class="cy-now">${top}</div><div class="cy-lg">${lg}</div>${qs}`;
+}
+try{renderCycle()}catch(e){}
 function renderDash(){
+  renderCycle();
   const today=local(new Date()), {items,w}=cols();
   const avg=ds=>{let s=0,n=0;ds.forEach(d=>{if(!inRange(d)||d>today)return;const q=rate(row(d));if(q!=null){s+=q;n++}});return n?Math.round(s/n):null};
   const wkDays=[...Array(7)].map((_,k)=>addD(monOf(today),k));
