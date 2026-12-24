@@ -599,7 +599,7 @@ function renderCal(){
       it.map(x=>`<div class="ag"><span class="bar ${x.kind}"></span><span class="tm">${x.t?esc(x.t):'종일'}</span><span class="ti">${esc(x.title)}${x.where||x.care?.where?`<small>${esc(x.where||x.care.where)}</small>`:''}</span>${x.care?stBtn(x.care):''}</div>`).join('')}
   $('agenda').innerHTML=ag||`<p class="hint">${calOK?'앞으로 2주 동안 잡힌 일정이 없어요.':'구글 캘린더를 불러오지 못했어요. 병원·기한만 보여 줘요.'}</p>`;
 }
-const GST=['시작 전','탐색 중','병원 정함','다니는 중','진행 중','완료'];
+const GST=['시작 전','탐색 중','병원 정함','다니는 중','진행 중','스케줄','완료'];
 const won=n=>n>=1e4?(Math.round(n/1e4)).toLocaleString('ko-KR')+'만 원':n.toLocaleString('ko-KR')+'원';
 function goalProg(x){
   const today=local(new Date()),{items,w}=cols();
@@ -744,7 +744,7 @@ function renderHist(){
   $('hist').innerHTML=`<div class="hrow"><span>주별</span><div class="hw">${w}</div></div><div class="hrow"><span>월별</span><div class="hm">${mm}</div></div><div class="legend2"><span><i class="y"></i>달성</span><span><i class="n"></i>못 함</span><span><i></i>아직</span></div><p class="hint">달성 = 루틴 80% 이상 + 기한 지난 할 일 없음 + 양악 저축 목표 맞춤</p>`;
 }
 function gItem(x){
-    const pg=goalProg(x), cls={'시작 전':'s0','탐색 중':'s1','병원 정함':'s1','진행 중':'s2','다니는 중':'s2','완료':'s3','루틴':'s2','미룸':'s0'}[x.st]||'';
+    const pg=goalProg(x), cls={'시작 전':'s0','탐색 중':'s1','병원 정함':'s1','진행 중':'s2','다니는 중':'s2','완료':'s3','루틴':'s2','스케줄':'s2','미룸':'s0'}[x.st]||'';
     const sub=[x.goal,x.when].filter(Boolean).join(' · ');
     const STG=['손품','후보','상담','결정','수술','회복','완료'], sn=parseInt(x.stage)-1;
     const stg=isNaN(sn)?'':`<div class="dots7">${STG.map((s,i)=>`<i class="${i<sn?'on':i===sn?'now':''}"></i>`).join('')}</div><div class="stg">${STG.map((s,i)=>`<span class="${i===sn?'cur':''}">${s}</span>`).join('')}</div>`;
@@ -766,7 +766,7 @@ function saveCard(){
     <div class="svi"><input id="svIn" type="text" inputmode="numeric" placeholder="모은 돈 총액 입력 (원)" value="${amt!=null?amt.toLocaleString('ko-KR'):''}"><button data-svsave="${cw.row}">저장</button></div>
     <p class="svs">${st} · 지금까지 ${won(savedNow())} / 3,000만 원${today<SAVE_START?' · 1월 첫 주부터':''}</p></div>`}
 function hItem(g,x){
-  const cls={'시작 전':'s0','탐색 중':'s1','병원 정함':'s1','진행 중':'s2','다니는 중':'s2','완료':'s3','루틴':'s2','미룸':'s0'}[g.st]||'';
+  const cls={'시작 전':'s0','탐색 중':'s1','병원 정함':'s1','진행 중':'s2','다니는 중':'s2','완료':'s3','루틴':'s2','스케줄':'s2','미룸':'s0'}[g.st]||'';
   const STG=['손품','후보','상담','결정','수술','회복','완료'], sn=parseInt(g.stage)-1;
   const stg=isNaN(sn)?'':`<div class="stg1">${STG.map((s,i)=>`<span class="${i<sn?'on':i===sn?'cur':''}">${s}</span>`).join('<i>›</i>')}</div>`;
   const key=String(g.name).split(' ')[0], wk=weekTodos(t=>t.cat.includes(key)||t.name.includes(key));
@@ -800,7 +800,7 @@ const CIMG={'큰 그림':['doll.jpg','50% 25%'],'시스템·마인드':['il_line
 const notNow=x=>{const s=stOf0(x);if(!['병원 정함','미룸'].includes(s))return false;const g=x.link&&goals.find(y=>y.name===x.link);if(!g)return false;const key=String(g.name).split(' ')[0];
   const nt=todos.filter(t=>t.st!=='완료'&&(t.cat.includes(key)||t.name.includes(key))).map(t=>pd(t.due)).filter(Boolean).sort((a,b)=>a-b)[0];const lim=addD(local(new Date())<SAVE_START?SAVE_START:local(new Date()),60);return !nt||nt>lim};
 const OPS=['운영','1분기 하나씩','스케줄링','루틴 점검','방법','태도'];
-const AUTO=['다니는 중','병원 정함','진행 중','루틴','완료','미룸','목표'];
+const AUTO=['다니는 중','병원 정함','진행 중','루틴','스케줄','완료','미룸','목표'];
 function renderCats(){renderCatsIn('cats',g=>!BIGV.includes(g.big),'catMeta','home');renderCatsIn('cats2',()=>true,null,'dash');renderWeek()}
 function renderWeek(){if($('sunCard')){const d=local(new Date()).getDay(), cw=saves.find(x=>pd(x.date)>=addD(monOf(local(new Date())),6));const show=d===0||(d===1&&cw&&cw.amt==null);$('s-sun').hidden=!show;if(show)$('sunCard').innerHTML=saveCard().replace('이번 주 목표 <small>','양악 저축 · 이번 주 목표 <small>')}
   if(!$('week'))return;const wk=weekTodos(()=>true);
