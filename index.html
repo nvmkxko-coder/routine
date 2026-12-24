@@ -360,25 +360,22 @@ html{scroll-behavior:smooth}
 .exb i{position:absolute;left:0;right:0;bottom:0;background:var(--rose)}
 .exc.cur small{color:var(--ink);font-weight:600}.exc.cur .exb{border-width:2px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rate i,.item button,.hero img{transition:none}}
-.cy-hero{margin:16px 0 18px;padding:18px 18px 16px;border-radius:18px;color:#fff;background:var(--rose)}
-.cy-hero.k-C{background:#171314}.cy-hero.k-Y,.cy-hero.k-R{background:var(--chip);color:var(--ink)}
-.cy-hero p{margin:0;font-size:13px;opacity:.85}
-.cy-hero b{display:block;font:700 30px/1.2 "Noto Sans KR",sans-serif;margin:4px 0 2px}
-.cy-hero .d{font-size:16px;font-weight:600;opacity:1}
-.cy-hero .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.3);margin-top:12px;overflow:hidden}
-.cy-hero.k-Y .bar,.cy-hero.k-R .bar{background:var(--hair)}
-.cy-hero .bar i{display:block;height:100%;background:currentColor}
-.cy-q{padding:14px 0;border-top:1px solid var(--hair)}
-.cy-qh{font-size:13px;color:var(--soft);margin-bottom:8px}
-.cy-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.cy-t{border-radius:14px;padding:12px 14px;color:#fff;background:var(--rose);position:relative}
-.cy-t.k-C{background:#171314}
-.cy-t span{display:block;font-size:13px;opacity:.85}
-.cy-t b{display:block;font:700 17px "Noto Sans KR",sans-serif;margin-top:2px}
-.cy-t.on{outline:3px solid var(--cherry);outline-offset:2px}
-.cy-t.on::after{content:"지금";position:absolute;top:10px;right:12px;font-size:11px;font-weight:700;background:#fff;color:var(--cherry);padding:1px 7px;border-radius:9px}
-.cy-sub{margin-top:8px;font-size:13px;color:var(--soft);line-height:1.6}
-.cy-sub .on{color:var(--cherry);font-weight:700}
+.cy-now{display:flex;align-items:center;gap:10px;margin:14px 0 12px;padding:10px 14px;border-radius:14px;background:var(--chip)}
+.cy-now i{width:12px;height:12px;border-radius:4px;flex:none}
+.cy-now b{font:700 17px "Noto Sans KR",sans-serif}
+.cy-now span{font-size:13px;color:var(--soft);margin-left:auto;text-align:right}
+.cy-g{display:grid;grid-template-columns:30px repeat(31,1fr);gap:2px;align-items:center}
+.cy-g .m{font-size:11.5px;color:var(--soft)}
+.cy-g .c{aspect-ratio:1/1.5;border-radius:2px}
+.cy-g .c.td{outline:2px solid var(--cherry);outline-offset:1px;position:relative;z-index:1}
+.cy-g .h{font-size:9px;color:var(--soft);text-align:center}
+.qB{background:var(--rose)}.qC{background:#171314}.qY{background:light-dark(#e9d5da,#4a3a3f)}.qR{background:light-dark(#f4ebed,#2a2023)}.qX{background:transparent}
+.cy-lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin:10px 0 4px}
+.cy-lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.cy-l{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 10px;margin-top:10px;font-size:13px}
+.cy-l .n{color:var(--soft)}
+.cy-l .on{color:var(--cherry);font-weight:700}
+.cy-l b{font-weight:600}
 </style>
 </head>
 <body style="padding-top:env(safe-area-inset-top)">
@@ -872,17 +869,17 @@ const QCY=[['1사이클 · 1~3월',[['Y','2026-12-25','2026-12-31'],['B','2027-0
 const CYN={B:'뷰티',C:'커리어',Y:'여유',R:'휴식·재정비'};
 function renderCycle(){
   const t=local(new Date()),md=d=>`${d.getMonth()+1}/${d.getDate()}`,dd=(a,b)=>Math.round((b-a)/864e5);
-  const P=p=>({k:p[0],a:pd(p[1]),b:pd(p[2])}),all=QCY.flatMap(q=>q[1].map(P)),isOn=p=>t>=p.a&&t<=p.b;
+  const P=p=>({k:p[0],a:pd(p[1]),b:pd(p[2])}),all=QCY.flatMap(q=>q[1].map(P)),isOn=p=>t>=p.a&&t<=p.b,kOf=d=>(all.find(p=>d>=p.a&&d<=p.b)||{k:'R'}).k;
   const cur=all.find(isOn),nx=all.find(p=>p.a>t);
-  let hero;
-  if(cur){const L=dd(cur.a,cur.b)+1,g=dd(cur.a,t)+1;
-    hero=`<div class="cy-hero k-${cur.k}"><p>지금</p><b>${CYN[cur.k]} 기간</b><p class="d">${md(cur.a)} ~ ${md(cur.b)} · ${L-g+1}일 남음</p><div class="bar"><i style="width:${g/L*100}%"></i></div>${nx?`<p style="margin-top:10px">다음 · ${CYN[nx.k]} ${md(nx.a)}부터</p>`:''}</div>`}
-  else hero=nx?`<div class="cy-hero k-${nx.k}"><p>다음</p><b>${CYN[nx.k]} 기간</b><p class="d">${md(nx.a)}부터 · D-${dd(t,nx.a)}</p></div>`:'';
-  const qs=QCY.map(([n,ps])=>{const X=ps.map(P),B=X.find(p=>p.k==='B'),C=X.find(p=>p.k==='C');
-    const tile=p=>`<div class="cy-t k-${p.k}${isOn(p)?' on':''}"><span>${CYN[p.k]} · ${dd(p.a,p.b)+1}일</span><b>${md(p.a)} ~ ${md(p.b)}</b></div>`;
-    const s=k=>X.filter(p=>p.k===k).map(p=>`<span${isOn(p)?' class="on"':''}>${md(p.a)}~${md(p.b)}</span>`).join(' · ');
-    return `<div class="cy-q"><div class="cy-qh">${n}</div><div class="cy-two">${tile(B)}${tile(C)}</div><div class="cy-sub">여유 ${s('Y')}<br>휴식·재정비 ${s('R')}</div></div>`}).join('');
-  document.getElementById('cycle').innerHTML=hero+qs;
+  const now=cur?`<div class="cy-now"><i class="q${cur.k}"></i><b>지금 ${CYN[cur.k]}</b><span>${md(cur.b)}까지 · ${dd(t,cur.b)+1}일 남음${nx?`<br>다음 ${CYN[nx.k]} ${md(nx.a)}`:''}</span></div>`
+    :nx?`<div class="cy-now"><i class="q${nx.k}"></i><b>다음 ${CYN[nx.k]}</b><span>${md(nx.a)}부터 · D-${dd(t,nx.a)}</span></div>`:'';
+  let g='<span></span>'+[...Array(31)].map((_,i)=>`<span class="h">${(i+1)%5===0||i===0?i+1:''}</span>`).join('');
+  for(let m=0;m<12;m++){g+=`<span class="m">${m+1}월</span>`;
+    for(let d=1;d<=31;d++){const x=new Date(2027,m,d);g+=x.getMonth()!==m?'<span class="c qX"></span>':`<span class="c q${kOf(x)}${+x===+t?' td':''}"></span>`}}
+  const lg=['B','C','Y','R'].map(k=>`<span><i class="q${k}"></i>${CYN[k]}</span>`).join('');
+  const L=QCY.map(([n,ps])=>{const X=ps.map(P),B=X.find(p=>p.k==='B'),C=X.find(p=>p.k==='C'),f=p=>`<span${isOn(p)?' class="on"':''}><b>${CYN[p.k]}</b> ${md(p.a)}~${md(p.b)}</span>`;
+    return `<span class="n">${n.split(' ')[0]}</span>${f(B)}${f(C)}`}).join('');
+  document.getElementById('cycle').innerHTML=now+`<div class="cy-g">${g}</div><div class="cy-lg">${lg}</div><div class="cy-l">${L}</div><p class="note" style="margin-top:8px">여유 = 뷰티·커리어 앞뒤 7일 · 첫 여유는 12/25~12/31</p>`;
 }
 try{renderCycle()}catch(e){}
 function renderDash(){
