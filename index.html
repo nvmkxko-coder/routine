@@ -236,6 +236,7 @@ html{scroll-behavior:smooth}
 .td .act button.on{background:var(--rose);border-color:var(--rose);color:var(--onrose)}
 .td .q{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--soft)}
 .td .q span:first-child{flex:1;height:5px;border-radius:3px;background:var(--hair);overflow:hidden}.td .q i{display:block;height:100%;background:var(--rose)}
+.ctd{grid-column:1/-1;width:100%;box-sizing:border-box;margin:8px 0 4px;padding:4px 12px;border:1px solid var(--hair);border-radius:12px;background:var(--paper,transparent)}.ctdh{margin:6px 0 0;font-size:12.5px;font-weight:600;color:var(--cherry)}.ctdh small{font-weight:400;color:var(--soft)}.ctd .td:last-child{border-bottom:0}
 .tdy .td small b{font-weight:500;color:var(--ink)}
 .g .pg{grid-row:1/span 2;grid-column:2;font-size:12.5px;color:var(--soft);white-space:nowrap}.g .pg b{color:var(--ink);font-weight:600}
 .td.done b{text-decoration:line-through;text-decoration-color:var(--rose);color:var(--soft)}
@@ -389,12 +390,8 @@ html{scroll-behavior:smooth}
     <div class="meta"><span id="itemsMeta">불러오는 중</span></div>
     <div id="items"><p class="note">구글 시트에서 불러오는 중이에요.</p></div>
   </section>
-  <section id="s-today">
-    <h3><span class="sh"><img class="cameo" src="img/doll2.jpg" alt="" style="object-position:50% 25%"><span><span class="no">02</span><span class="tt">오늘 할 일</span></span></span><small id="tdyMeta"></small></h3>
-    <div id="tdy"><p class="hint">불러오는 중…</p></div>
-  </section>
   <section id="s-cal">
-    <h3><span class="sh"><img class="cameo" src="img/brunette.jpg" alt="" style="object-position:50% 25%"><span><span class="no">04</span><span class="tt"><span id="calTitle">달력</span></span></span></span><span class="mnav"><button id="mPrev" aria-label="지난달">‹</button><button id="mNext" aria-label="다음 달">›</button></span></h3>
+    <h3><span class="sh"><img class="cameo" src="img/brunette.jpg" alt="" style="object-position:50% 25%"><span><span class="no">02</span><span class="tt"><span id="calTitle">달력</span></span></span></span><span class="mnav"><button id="mPrev" aria-label="지난달">‹</button><button id="mNext" aria-label="다음 달">›</button></span></h3>
     <div class="legend"><span><i class="lg ev"></i>캘린더 일정</span><span><i class="lg cr"></i>병원·예약</span><span><i class="lg du"></i>기한</span><span><i class="lg rt"></i>루틴 달성률</span></div>
     <div class="month" id="month"></div>
     <p class="sub" id="weekTitle">이번 주</p>
@@ -619,6 +616,13 @@ function renderTodos(){
     return `<div class="td ${done?'done':''}"><b>${esc(x.name)}</b><span class="act">${btn}</span><small>${late?'<span class="late">기한 지남</span> · ':''}${mdy(x.due)}까지 · ${esc(x.cat)}${x.who&&x.who!=='남경'?' · '+esc(x.who):''}</small>${q}</div>`}).join('')
     :`<p class="hint">${tdTab==='w'?'이번 주':'이번 달'}에 정해진 할 일이 없어요.</p>`;
 }
+function todayTasks(){const d=cur||START,key=ymd(d),isT=+d===+local(new Date())||(local(new Date())<START&&+d===+START);
+  return todos.filter(t=>t.kind==='할 일'&&(!t.who||t.who.includes('남경'))&&!t.name.includes('양악 자금')&&(t.due===key||(isT&&t.st!=='완료'&&pd(t.due)&&pd(t.due)<d))).sort((a,b)=>(a.st==='완료')-(b.st==='완료')||a.due.localeCompare(b.due))}
+const bigOf=c=>/커리어/.test(c)?'커리어':/인간/.test(c)?'인간관계':(/^돈$|재력/.test(c))?'재력':/시스템|기타/.test(c)?'기타':'미모';
+function tdRow(x){const key=ymd(cur||START),done=x.st==='완료',late=!done&&x.due!==key;
+  return `<div class="td ${done?'done':''}"><b>${esc(x.name)}</b><span class="act"><button class="${done?'on':''}" data-t="${x.row}" data-k="d">완료</button></span>${late?`<small><span class="late">밀림 · ${mdy(x.due)}</span></small>`:''}</div>`}
+function tdBlock(L,title){if(!L.length)return '';const dn=L.filter(t=>t.st==='완료').length,m=L.filter(t=>t.st!=='완료').reduce((a,t)=>a+(t.min||0),0);
+  return `<div class="ctd"><p class="ctdh">${title} <small>${dn} / ${L.length} 완료${m?` · 남은 ${m>=60?Math.floor(m/60)+'시간 ':''}${m%60?m%60+'분':''}`:''}</small></p>${L.map(tdRow).join('')}</div>`}
 function renderToday(){
   if(!$('tdy'))return;
   const d=cur, key=ymd(d), isT=+d===+local(new Date())||(local(new Date())<START&&+d===+START);
@@ -791,6 +795,10 @@ function renderCatsIn(id,keep,metaId,mode){
   if(!list.length){$(id).innerHTML='<p class="hint">시트에 \'전체 목록\' 탭이 없어요.</p>';return}
   const src=mode==='home'?list.filter(x=>!OPS.includes(x.sub)&&(x.big==='미모'?(/양악/.test(x.name)||['시작 전','탐색 중',''].includes(stOf0(x)||'')):(!AUTO.includes(stOf0(x))&&!scheduled(x)))):list;
   const groups=[];src.forEach(x=>{let g=groups.find(y=>y.big===x.big);if(!g){g={big:x.big,items:[]};groups.push(g)}g.items.push(x)});
+  const TT=mode==='home'?todayTasks():[], used=new Set();
+  if(mode==='home'){const ORD=['미모','인간관계','재력','커리어','기타'];TT.forEach(t=>{const b=bigOf(t.cat);if(!groups.find(g=>g.big===b))groups.push({big:b,items:[]})});groups.sort((a,b)=>ORD.indexOf(a.big)-ORD.indexOf(b.big))}
+  const itemTasks=x=>{if(mode!=='home')return '';const gl=x.link&&goals.find(y=>y.name===x.link);const key=gl?String(gl.name).split(' ')[0]:(x.sub&&!['목표','방법','고민','커리어','운영','가계부'].includes(x.sub)?x.sub:String(x.name).split(' ')[0]);if(!key)return '';
+    const L=TT.filter(t=>!used.has(t.row)&&(t.cat.includes(key)||t.name.includes(key)));L.forEach(t=>used.add(t.row));return tdBlock(L,'오늘 할 일')};
   let closed={};try{closed=JSON.parse(localStorage.getItem('rt_closed')||'{}')}catch(e){}
   const stOf=stOf0;
   let tot=0,dn=0;
@@ -802,14 +810,16 @@ function renderCatsIn(id,keep,metaId,mode){
       const gl=x.link&&goals.find(y=>y.name===x.link);
       const showSub=x.sub&&x.sub!==last&&!(g.items.filter(y=>y.sub===x.sub).length===1&&(x.name.startsWith(x.sub)||x.sub.startsWith(String(x.name).split(' ')[0])));
       if(x.sub!==last){last=x.sub;if(showSub&&x.st!=='목표')body+=`<p class="lsub">${esc(x.sub)}</p>`}
-      if(gl){body+=mode==='home'?hItem(gl,x):gItem(gl);return}
+      if(gl){if(mode!=='home'){body+=gItem(gl);return}const it=itemTasks(x);let h=hItem(gl,x);if(it)h=h.replace(/<div class="nx">다음:[\s\S]*?<\/div>/,'').replace(/<\/div>$/,it+'</div>');body+=h;return}
       if(x.st==='목표'){body+=`<div class="lgoal"><small>${esc(x.sub)}</small><b>${esc(x.name)}</b></div>`;return}
       const cls={'시작 전':'s0','진행 중':'s2','다니는 중':'s2','완료':'s3'}[x.st]||'s0';
       const GEN=['목표','방법','고민','커리어','운영'], wk=[];
-      body+=`<div class="g li ${x.st==='완료'?'done':''}"><b>${esc(x.name)}</b>${mode==='dash'?`<button class="${cls}" data-l="${x.row}">${esc(x.st||'시작 전')}</button>`:''}${wk.length?`<div class="hwk"><p>이번 주</p>${wk.map(tdLine).join('')}</div>`:''}${x.memo?`<div class="nx soft">${esc(x.memo)}</div>`:''}</div>`;
+      body+=`<div class="g li ${x.st==='완료'?'done':''}"><b>${esc(x.name)}</b>${mode==='dash'?`<button class="${cls}" data-l="${x.row}">${esc(x.st||'시작 전')}</button>`:''}${wk.length?`<div class="hwk"><p>이번 주</p>${wk.map(tdLine).join('')}</div>`:''}${x.memo?`<div class="nx soft">${esc(x.memo)}</div>`:''}${itemTasks(x)}</div>`;
     });
-    const sum=goalOnly?'':`<span class="cs">${n}개 · 진행 ${act}${done?` · 완료 ${done}`:''}</span>`;
-    return `<details class="cat" data-big="${esc(mode+g.big)}" ${closed[mode+g.big]||(mode==='dash'&&closed[mode+g.big]!==0)?'':'open'}><summary><span class="cn">${CIMG[g.big]?`<img class="cimg" src="img/${CIMG[g.big][0]}" alt="" style="object-position:${CIMG[g.big][1]}">`:''}${esc(g.big)}</span>${sum}<span class="cbar"><i style="width:${goalOnly?0:Math.round((done+act*.5)/n*100)}%"></i></span></summary>${body}</details>`}).join('');
+    if(mode==='home'){const rest=TT.filter(t=>!used.has(t.row)&&bigOf(t.cat)===g.big);rest.forEach(t=>used.add(t.row));body=tdBlock(rest,g.items.length?'그 밖의 오늘 할 일':'오늘 할 일')+body}
+    if(!n&&!body)return '';
+    const tc=TT.filter(t=>bigOf(t.cat)===g.big),sum=goalOnly?'':`<span class="cs">${mode==='home'&&tc.length?`오늘 ${tc.filter(t=>t.st==='완료').length}/${tc.length} · `:''}${n}개</span>`;
+    return `<details class="cat" data-big="${esc(mode+g.big)}" ${closed[mode+g.big]||(mode==='dash'&&closed[mode+g.big]!==0)?'':'open'}><summary><span class="cn">${CIMG[g.big]?`<img class="cimg" src="img/${CIMG[g.big][0]}" alt="" style="object-position:${CIMG[g.big][1]}">`:''}${esc(g.big)}</span>${sum}<span class="cbar"><i style="width:${goalOnly?0:Math.round((done+act*.5)/(n||1)*100)}%"></i></span></summary>${body}</details>`}).join('');
   if(metaId)$(metaId).textContent=`메모장 순서 · ${tot}개`;
 }
 async function cycleList(row){const x=list.find(y=>y.row===row);if(!x||!mcp)return;const old=x.st;
