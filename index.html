@@ -375,6 +375,7 @@ html{scroll-behavior:smooth}
 .cy-pin{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;border-radius:2px;background:var(--cherry);z-index:2}
 .cy-lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin:14px 0 0 34px;color:var(--soft)}
 .cy-lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.w1{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin-top:12px;font-size:14px}.w1 b{font-weight:600;white-space:nowrap}.w1 span{color:var(--soft)}
 </style>
 </head>
 <body style="padding-top:env(safe-area-inset-top)">
@@ -405,28 +406,25 @@ html{scroll-behavior:smooth}
     <div class="meta"><span id="itemsMeta">불러오는 중</span></div>
     <div id="items"><p class="note">구글 시트에서 불러오는 중이에요.</p></div>
   </section>
+  <section id="s-td">
+    <h3><span class="sh"><img class="cameo" src="img/il_kitchen.jpg" alt="" style="object-position:50% 30%"><span><span class="no">02</span><span class="tt">오늘 할 일</span></span></span><small id="tdMeta"></small></h3>
+    <div id="tdList"><p class="hint">불러오는 중…</p></div>
+  </section>
   <section id="s-cal">
-    <h3><span class="sh"><img class="cameo" src="img/brunette.jpg" alt="" style="object-position:50% 25%"><span><span class="no">02</span><span class="tt"><span id="calTitle">달력</span></span></span></span><span class="mnav"><button id="mPrev" aria-label="지난달">‹</button><button id="mNext" aria-label="다음 달">›</button></span></h3>
+    <h3><span class="sh"><img class="cameo" src="img/brunette.jpg" alt="" style="object-position:50% 25%"><span><span class="no">03</span><span class="tt"><span id="calTitle">달력</span></span></span></span><span class="mnav"><button id="mPrev" aria-label="지난달">‹</button><button id="mNext" aria-label="다음 달">›</button></span></h3>
     <div class="legend"><span><i class="lg ev"></i>캘린더 일정</span><span><i class="lg cr"></i>병원·예약</span><span><i class="lg du"></i>기한</span><span><i class="lg rt"></i>루틴 달성률</span></div>
     <div class="month" id="month"></div>
     <p class="sub" id="weekTitle">이번 주</p>
     <div class="wk" id="wk"></div>
 </section>
-  <section id="s-cats"><span id="catMeta" hidden></span><div id="cats"><p class="hint">불러오는 중…</p></div></section>
-  <section id="weightBox" hidden>
-        <h3><span class="sh"><img class="cameo" src="img/doll2.jpg" alt="" style="object-position:50% 25%"><span><span class="no">07</span><span class="tt">몸무게</span></span></span><small>월요일 아침 공복</small></h3>
-        <div class="row"><input id="weight" type="number" inputmode="decimal" step="0.1" placeholder="예: 45.2"><button id="saveW">저장</button></div>
-        <p class="hint">목표 43kg · 월요일마다 한 번만 재요</p>
-      </section>
-  <section id="s-memo">
-        <h3><span class="sh"><img class="cameo" src="img/pinkroom.jpg" alt="" style="object-position:50% 30%"><span><span class="no">08</span><span class="tt">한 줄 메모</span></span></span></h3>
-        <div class="row"><input id="memo" type="text" placeholder="오늘 한 줄" maxlength="80"><button id="saveM">저장</button></div>
-        <p class="hint">오늘 기분, 잘한 것, 내일 할 것 중 하나만</p>
-      </section>
+
   
   </div>
   <div class="pane" data-p="dash">
-  <section id="s-cycle"><h3><span class="sh"><span><span class="tt">2027 사이클</span></span></span><small>뷰티 · 커리어 · 휴식</small></h3><div id="cycle"></div></section>
+  <section id="s-cycle"><h3><span class="sh"><span><span class="tt">2027 사이클</span></span></span><small>뷰티 · 커리어 · 쉬는 기간</small></h3><div id="cycle"></div></section>
+  <section id="s-week1"><h3><span class="sh"><span><span class="tt">한 주 모양</span></span></span><small>1년 내내 같음</small></h3>
+    <div class="w1"><b>매일</b><span>루틴 체크 (청결·고데기·자세·미소 셀카·마인드)</span><b>평일 21:00</b><span>그달 할 일 (앱 '오늘 할 일' 한 줄)</span><b>토요일</b><span>운동 · 물단식 · 다음 주 메뉴</span><b>토·일 14:00</b><span>큰 일 몰아서 (병원·상담·큰 KPI)</span><b>일요일 21:00</b><span>양악 저축 입력 · 다음 주 10분 보기</span></div>
+  </section>
   <section id="s-big"><h3><span class="sh"><span><span class="tt">2027 전체 목록</span></span></span></h3><div id="cats2"></div></section>
   <section id="s-score">
     <div class="sc" id="score"></div>
@@ -464,6 +462,16 @@ html{scroll-behavior:smooth}
     </div>
     <img class="trio" src="img/trio.png" alt="블론드와 브루넷 인형 세 명의 얼굴" loading="lazy">
   </section>
+  <section id="weightBox" hidden>
+        <h3><span class="sh"><img class="cameo" src="img/doll2.jpg" alt="" style="object-position:50% 25%"><span><span class="no">07</span><span class="tt">몸무게</span></span></span><small>월요일 아침 공복</small></h3>
+        <div class="row"><input id="weight" type="number" inputmode="decimal" step="0.1" placeholder="예: 45.2"><button id="saveW">저장</button></div>
+        <p class="hint">목표 43kg · 월요일마다 한 번만 재요</p>
+      </section>
+  <section id="s-memo">
+        <h3><span class="sh"><img class="cameo" src="img/pinkroom.jpg" alt="" style="object-position:50% 30%"><span><span class="no">08</span><span class="tt">한 줄 메모</span></span></span></h3>
+        <div class="row"><input id="memo" type="text" placeholder="오늘 한 줄" maxlength="80"><button id="saveM">저장</button></div>
+        <p class="hint">오늘 기분, 잘한 것, 내일 할 것 중 하나만</p>
+      </section>
   </div>
 </main>
 <footer><span>2027 퍼스널 브랜딩 · 7.5의 여자 되기</span><a href="https://docs.google.com/spreadsheets/d/19A9kOaqz0FM82iAjbp3vjtq4vcNVlOSyo40NLdWnMF4/edit">구글 시트 ↗</a></footer>
@@ -801,7 +809,11 @@ const notNow=x=>{const s=stOf0(x);if(!['병원 정함','미룸'].includes(s))ret
   const nt=todos.filter(t=>t.st!=='완료'&&(t.cat.includes(key)||t.name.includes(key))).map(t=>pd(t.due)).filter(Boolean).sort((a,b)=>a-b)[0];const lim=addD(local(new Date())<SAVE_START?SAVE_START:local(new Date()),60);return !nt||nt>lim};
 const OPS=['운영','1분기 하나씩','스케줄링','루틴 점검','방법','태도'];
 const AUTO=['다니는 중','병원 정함','진행 중','루틴','스케줄','완료','미룸','목표'];
-function renderCats(){renderCatsIn('cats',g=>!BIGV.includes(g.big),'catMeta','home');renderCatsIn('cats2',()=>true,null,'dash');renderWeek()}
+const tdClean=n=>String(n).replace(/^[①-⑳]\s*/,'').replace(/\s*\((\d+시간|\d+분|\d+시간 \d+분)\)\s*$/,'');
+function renderTd(){if(!$('tdList'))return;const L=todayTasks();const dn=L.filter(t=>t.st==='완료').length;
+  $('tdMeta').textContent=L.length?`${dn} / ${L.length} 완료`:'';
+  $('tdList').innerHTML=L.length?L.map(x=>tdRow({...x,name:tdClean(x.name)})).join(''):'<p class="hint">오늘 할 일은 없어요.</p>'}
+function renderCats(){renderTd();renderCatsIn('cats',g=>!BIGV.includes(g.big),'catMeta','home');renderCatsIn('cats2',()=>true,null,'dash');renderWeek()}
 function renderWeek(){if($('sunCard')){const d=local(new Date()).getDay(), cw=saves.find(x=>pd(x.date)>=addD(monOf(local(new Date())),6));const show=d===0||(d===1&&cw&&cw.amt==null);$('s-sun').hidden=!show;if(show)$('sunCard').innerHTML=saveCard().replace('이번 주 목표 <small>','양악 저축 · 이번 주 목표 <small>')}
   if(!$('week'))return;const wk=weekTodos(()=>true);
   $('weekMeta').textContent=wk.length?`${wk.length}개 남음`:'';
@@ -865,10 +877,10 @@ const QCY=[['1사이클 · 1~3월',[['Y','2026-12-25','2026-12-31'],['B','2027-0
 ['2사이클 · 4~6월',[['Y','2027-03-25','2027-03-31'],['B','2027-04-01','2027-04-30'],['Y','2027-05-01','2027-05-07'],['C','2027-05-08','2027-06-07'],['Y','2027-06-08','2027-06-14'],['R','2027-06-15','2027-06-23']]],
 ['3사이클 · 7~9월',[['Y','2027-06-24','2027-06-30'],['B','2027-07-01','2027-07-31'],['Y','2027-08-01','2027-08-07'],['C','2027-08-08','2027-09-07'],['Y','2027-09-08','2027-09-14'],['R','2027-09-15','2027-09-23']]],
 ['4사이클 · 10~12월',[['Y','2027-09-24','2027-09-30'],['B','2027-10-01','2027-10-31'],['Y','2027-11-01','2027-11-07'],['C','2027-11-08','2027-12-08'],['Y','2027-12-09','2027-12-15'],['R','2027-12-16','2027-12-24']]]];
-const CYN={B:'뷰티',C:'커리어',Y:'여유',R:'휴식·재정비'};
+const CYN={B:'뷰티',C:'커리어',Y:'쉬는 기간',R:'쉬는 기간'};
 function renderCycle(){
   const t=local(new Date()),md=d=>`${d.getMonth()+1}/${d.getDate()}`,dd=(a,b)=>Math.round((b-a)/864e5);
-  const P=p=>({k:p[0],a:pd(p[1]),b:pd(p[2])}),all=QCY.flatMap(q=>q[1].map(P)),isOn=p=>t>=p.a&&t<=p.b;
+  const P=p=>({k:p[0],a:pd(p[1]),b:pd(p[2])}),isOn=p=>t>=p.a&&t<=p.b,all=[];QCY.flatMap(q=>q[1].map(P)).forEach(p=>{const k=p.k==='R'?'Y':p.k,l=all[all.length-1];if(l&&l.k===k&&dd(l.b,p.a)===1)l.b=p.b;else all.push({...p,k})});
   const cur=all.find(isOn),nx=all.find(p=>p.a>t);
   const now=cur?`<div class="cy-now"><i class="q${cur.k}"></i><b>지금 ${CYN[cur.k]}</b><span>${md(cur.b)}까지 · ${dd(t,cur.b)+1}일 남음${nx?`<br>다음 ${CYN[nx.k]} ${md(nx.a)}`:''}</span></div>`
     :nx?`<div class="cy-now"><i class="q${nx.k}"></i><b>다음 ${CYN[nx.k]}</b><span>${md(nx.a)}부터 · D-${dd(t,nx.a)}</span></div>`:'';
@@ -877,7 +889,7 @@ function renderCycle(){
     const bl=ps.map(P).filter(p=>p.k==='B'||p.k==='C').map(p=>{const l=x(p.a),w=x(addD(p.b,1))-l;return `<div class="cy-b q${p.k}${isOn(p)?' on':''}" style="left:${l}%;width:${w}%">${md(p.a)} ~ ${md(p.b)}</div>`}).join('');
     const pin=t>=s&&t<e&&!ps.map(P).some(p=>(p.k==='B'||p.k==='C')&&isOn(p))?`<div class="cy-pin" style="left:${x(t)}%"></div>`:'';
     return `<div class="cy-r"><span class="n">${q+1}</span><div class="cy-ms">${ms}</div><div class="cy-tr">${bl}${pin}</div></div>`}).join('');
-  const lg=['B','C'].map(k=>`<span><i class="q${k}"></i>${CYN[k]}${k==='C'?' 31일':''}</span>`).join('')+`<span>빈칸 = 여유(앞뒤 7일) · 휴식</span>`;
+  const lg=['B','C'].map(k=>`<span><i class="q${k}"></i>${CYN[k]}${k==='C'?' 31일':''}</span>`).join('')+`<span>빈칸 = 쉬는 기간</span>`;
   document.getElementById('cycle').innerHTML=now+rows+`<div class="cy-lg">${lg}</div>`;
 }
 try{renderCycle()}catch(e){}
