@@ -377,6 +377,7 @@ html{scroll-behavior:smooth}
 .cy-lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .w1{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin-top:12px;font-size:14px}.w1 b{font-weight:600;white-space:nowrap}.w1 span{color:var(--soft)}
 .lg.ex{background:#7a5bd0}.mc .mt.ex{background:color-mix(in srgb,#7a5bd0 20%,transparent);color:light-dark(#5a3fb0,#c9b8ff)}.chip.ex{background:color-mix(in srgb,#7a5bd0 18%,transparent);color:light-dark(#5a3fb0,#c9b8ff)}
+.svq{display:flex;gap:6px;align-items:center}.svq input{width:120px;padding:7px 10px;border:1px solid var(--hair);border-radius:10px;font-size:14px;background:transparent;color:var(--ink)}
 </style>
 </head>
 <body style="padding-top:env(safe-area-inset-top)">
@@ -699,7 +700,7 @@ function renderScore(){
 }
 async function saveWeek(row,n){const x=saves.find(y=>y.row===row);if(!x||!mcp)return;const d=pd(x.date);
   const old={amt:x.amt,at:x.at},nw=new Date(),pad=k=>String(k).padStart(2,'0');
-  x.amt=n;x.at=`${ymd(nw)} ${pad(nw.getHours())}:${pad(nw.getMinutes())}`;renderSurg();renderScore();renderHist();renderGoals();setSync('저장 중…');
+  x.amt=n;x.at=`${ymd(nw)} ${pad(nw.getHours())}:${pad(nw.getMinutes())}`;renderTd();renderSurg();renderScore();renderHist();renderGoals();setSync('저장 중…');
   try{await mcp.callTool(SERVER,'update_values',{spreadsheetId:SID,range:SAVE_T+'!B'+x.row+':D'+x.row,values:[[n,x.tgt,x.at]]});setSync('저장됨');
     const r=saveRows().find(t=>{const td=pd(t.due);return td&&td.getFullYear()===d.getFullYear()&&td.getMonth()===d.getMonth()});
     if(r){const o={done:r.done,st:r.st};r.done=n;r.st=n>=r.tgt?'완료':'예정';saveTodo(r,o)}}
@@ -709,7 +710,7 @@ async function inputSave(row){
   const v=prompt(`${d.getMonth()+1}월 ${d.getDate()}일까지 모은 양악 자금 총액 (원)`,String(x.amt??savedNow()??''));if(v==null)return;
   const n=+String(v).replace(/[^0-9]/g,'');if(isNaN(n))return;
   const old={amt:x.amt,at:x.at},nw=new Date(),pad=k=>String(k).padStart(2,'0');
-  x.amt=n;x.at=`${ymd(nw)} ${pad(nw.getHours())}:${pad(nw.getMinutes())}`;renderSurg();renderScore();renderHist();renderGoals();setSync('저장 중…');
+  x.amt=n;x.at=`${ymd(nw)} ${pad(nw.getHours())}:${pad(nw.getMinutes())}`;renderTd();renderSurg();renderScore();renderHist();renderGoals();setSync('저장 중…');
   try{await mcp.callTool(SERVER,'update_values',{spreadsheetId:SID,range:SAVE_T+'!B'+x.row+':D'+x.row,values:[[n,x.tgt,x.at]]});setSync('저장됨');
     const r=saveRows().find(t=>{const td=pd(t.due);return td&&td.getFullYear()===d.getFullYear()&&td.getMonth()===d.getMonth()});
     if(r){const o={done:r.done,st:r.st};r.done=n;r.st=n>=r.tgt?'완료':'예정';saveTodo(r,o)}}
@@ -811,9 +812,11 @@ const notNow=x=>{const s=stOf0(x);if(!['병원 정함','미룸'].includes(s))ret
 const OPS=['운영','1분기 하나씩','스케줄링','루틴 점검','방법','태도'];
 const AUTO=['다니는 중','병원 정함','진행 중','루틴','스케줄','완료','미룸','목표'];
 const tdClean=n=>String(n).replace(/^[①-⑳]\s*/,'').replace(/\s*\((\d+시간|\d+분|\d+시간 \d+분)\)\s*$/,'');
-function renderTd(){if(!$('tdList'))return;const L=todayTasks();const dn=L.filter(t=>t.st==='완료').length;
-  $('tdMeta').textContent=L.length?`${dn} / ${L.length} 완료`:'';
-  $('tdList').innerHTML=L.length?L.map(x=>tdRow({...x,name:tdClean(x.name)})).join(''):'<p class="hint">오늘 할 일은 없어요.</p>'}
+function saveDue(){const t=local(new Date());if(t<SAVE_START)return null;const L=saves.filter(x=>pd(x.date)&&pd(x.date)<=t&&x.amt==null);return L.length?L[L.length-1]:null}
+function renderTd(){if(!$('tdList'))return;const L=todayTasks();const dn=L.filter(t=>t.st==='완료').length,sv=saveDue(),n=L.length+(sv?1:0);
+  $('tdMeta').textContent=n?`${dn} / ${n} 완료`:'';
+  const svRow=sv?(()=>{const d=pd(sv.date),late=+d!==+local(new Date());return `<div class="td"><b>양악 저축 입력 · 이번 주 목표 ${won(sv.tgt)}</b><span class="act svq"><input type="text" inputmode="numeric" placeholder="총액 (원)"><button data-svsave="${sv.row}">저장</button></span>${late?`<small><span class="late">밀림 · ${d.getMonth()+1}/${d.getDate()}</span></small>`:''}</div>`})():'';
+  $('tdList').innerHTML=n?svRow+L.map(x=>tdRow({...x,name:tdClean(x.name)})).join(''):'<p class="hint">오늘 할 일은 없어요.</p>'}
 function renderCats(){renderTd();renderCatsIn('cats',g=>!BIGV.includes(g.big),'catMeta','home');renderCatsIn('cats2',()=>true,null,'dash');renderWeek()}
 function renderWeek(){if($('sunCard')){const d=local(new Date()).getDay(), cw=saves.find(x=>pd(x.date)>=addD(monOf(local(new Date())),6));const show=d===0||(d===1&&cw&&cw.amt==null);$('s-sun').hidden=!show;if(show)$('sunCard').innerHTML=saveCard().replace('이번 주 목표 <small>','양악 저축 · 이번 주 목표 <small>')}
   if(!$('week'))return;const wk=weekTodos(()=>true);
