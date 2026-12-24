@@ -608,7 +608,7 @@ function renderTodos(){
   const today=local(new Date()), mon=monOf(today), sun=addD(mon,6);
   const inW=x=>{const d=pd(x.due);return d&&((d>=mon&&d<=sun)||(d<mon&&x.st!=='완료'))};
   const inM=x=>{const d=pd(x.due);return d&&((d.getFullYear()===today.getFullYear()&&d.getMonth()===today.getMonth())||(d<today&&x.st!=='완료'))};
-  const list=todos.filter(tdTab==='w'?inW:inM).sort((a,b)=>(a.st==='완료')-(b.st==='완료')||a.due.localeCompare(b.due));
+  const list=todos.filter(x=>x.kind==='할 일').filter(tdTab==='w'?inW:inM).sort((a,b)=>(a.st==='완료')-(b.st==='완료')||a.due.localeCompare(b.due));
   const dn=list.filter(x=>x.st==='완료').length;
   $('tdSum').innerHTML=list.length?`<b>${dn}</b>/ ${list.length} 완료<span class="bar"><i style="width:${Math.round(dn/list.length*100)}%"></i></span>`:'';
   $('todos').innerHTML=list.length?list.map(x=>{
@@ -623,7 +623,7 @@ function renderToday(){
   if(!$('tdy'))return;
   const d=cur, key=ymd(d), isT=+d===+local(new Date())||(local(new Date())<START&&+d===+START);
   const mine=t=>!t.who||t.who.includes('남경');
-  const L=todos.filter(t=>mine(t)&&!t.name.includes('양악 자금')&&(t.due===key||(isT&&t.st!=='완료'&&pd(t.due)&&pd(t.due)<d))).sort((a,b)=>(a.st==='완료')-(b.st==='완료')||a.due.localeCompare(b.due));
+  const L=todos.filter(t=>t.kind==='할 일'&&mine(t)&&!t.name.includes('양악 자금')&&(t.due===key||(isT&&t.st!=='완료'&&pd(t.due)&&pd(t.due)<d))).sort((a,b)=>(a.st==='완료')-(b.st==='완료')||a.due.localeCompare(b.due));
   const dn=L.filter(t=>t.st==='완료').length, mins=L.filter(t=>t.st!=='완료').reduce((a,t)=>a+(t.min||0),0);
   $('tdyMeta').textContent=L.length?`${dn} / ${L.length} 완료${mins?` · 남은 시간 ${mins>=60?Math.floor(mins/60)+'시간 ':''}${mins%60?mins%60+'분':''}`:''}`:'';
   $('tdy').className='tdy';
@@ -733,7 +733,7 @@ function gItem(x){
     const nx=nxT&&x.st!=='완료'?`<div class="nx">다음: ${esc(nxT)}${nxD?` · <span class="${nl?'late':''}">${nl?'기한 지남':mdy(nxD)+'까지'}</span>`:''}</div>`:'';
     return `<div class="g ${x.st==='완료'?'done':''}"><b>${esc(x.name)}</b><button class="${cls}" data-g="${x.row}">${esc(x.st)}</button><small>${esc(sub)}</small>${pg?`<div class="gb">${pg.p!=null?`<span class="bar"><i style="width:${pg.p}%"></i></span>`:''}<span>${esc(pg.txt)}</span></div>`:''}${stg}${nx}</div>`}
 function weekTodos(match){const today=local(new Date()),sun=addD(monOf(today),6);
-  return todos.filter(t=>t.st!=='완료'&&!t.name.includes('양악 자금')&&match(t)&&(()=>{const d=pd(t.due);return d&&d<=sun})()).sort((a,b)=>a.due.localeCompare(b.due))}
+  return todos.filter(t=>t.kind==='할 일'&&t.st!=='완료'&&!t.name.includes('양악 자금')&&match(t)&&(()=>{const d=pd(t.due);return d&&d<=sun})()).sort((a,b)=>a.due.localeCompare(b.due))}
 function tdLine(x){const late=dleft(x.due)<0,multi=x.tgt>1&&x.unit!=='원';
   return `<div class="hw1"><span><b>${esc(x.name)}</b><small class="${late?'late':''}">${late?'기한 지남':mdy(x.due)+'까지'}${multi?` · ${x.done}/${x.tgt}${esc(x.unit)}`:''}</small></span><button data-t="${x.row}" data-k="${multi?'p':'d'}">${multi?'＋1':'완료'}</button></div>`}
 function saveCard(){
@@ -874,14 +874,14 @@ async function load(){
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:"'로드맵'!A3:N13"}),
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:CARE+'!A1:I200'}).catch(()=>null),
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:GOAL+'!A1:L100'}).catch(()=>null),
-      mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:TODO+'!A1:J300'}).catch(()=>null),
+      mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:TODO+'!A1:K300'}).catch(()=>null),
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:SAVE_T+'!A1:E60'}).catch(()=>null),
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:LIST+'!A1:F150'}).catch(()=>null)]);
     const v=vals(a);head=v[0]||[];rows=v.slice(1).map(r=>r.map(x=>String(x)));
     plan=vals(b);
     care=c?vals(c).slice(1).map((r,i)=>({row:i+2,k:r[0]||'',name:r[1]||'',where:r[2]||'',cycle:r[3]||'',due:r[4]||'',next:r[5]||'',st:r[6]||'예정',n:r[7]||'',memo:r[8]||''})).filter(x=>x.name):[];
     goals=g?vals(g).slice(1).map((r,i)=>({row:i+2,cat:r[0]||'',name:r[1]||'',goal:r[2]||'',when:r[3]||'',st:r[4]||'시작 전',cur:r[5]||'',tgt:r[6]||'',unit:r[7]||'',memo:r[8]||'',stage:r[9]||'',nextT:r[10]||'',nextD:r[11]||''})).filter(x=>x.name):[];
-    todos=td?vals(td).slice(1).map((r,i)=>({row:i+2,due:r[0]||'',cat:r[1]||'',name:r[2]||'',tgt:+String(r[3]||1).replace(/,/g,'')||1,done:+String(r[4]||0).replace(/,/g,'')||0,unit:r[5]||'',st:r[6]||'예정',who:r[7]||'',memo:r[8]||'',min:+r[9]||0})).filter(x=>x.name):[];
+    todos=td?vals(td).slice(1).map((r,i)=>({row:i+2,due:r[0]||'',cat:r[1]||'',name:r[2]||'',tgt:+String(r[3]||1).replace(/,/g,'')||1,done:+String(r[4]||0).replace(/,/g,'')||0,unit:r[5]||'',st:r[6]||'예정',who:r[7]||'',memo:r[8]||'',min:+r[9]||0,kind:r[10]||'할 일'})).filter(x=>x.name&&x.kind!=='스케줄'):[];
     saves=sv?vals(sv).slice(1).map((r,i)=>({row:i+2,date:r[0]||'',amt:r[1]===''||r[1]==null?null:+String(r[1]).replace(/[^0-9]/g,''),tgt:+String(r[2]||0).replace(/[^0-9]/g,''),at:r[3]||''})).filter(x=>x.date):[];
     list=ls?vals(ls).slice(1).map((r,i)=>({row:i+2,big:r[0]||'',sub:r[1]||'',name:r[2]||'',st:r[3]||'',link:r[4]||'',memo:r[5]||''})).filter(x=>x.name):[];
     setSync('최신');render();loadCal(true);
