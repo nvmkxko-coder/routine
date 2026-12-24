@@ -413,7 +413,7 @@ html{scroll-behavior:smooth}
   </section>
   <section id="s-cal">
     <h3><span class="sh"><img class="cameo" src="img/brunette.jpg" alt="" style="object-position:50% 25%"><span><span class="no">03</span><span class="tt"><span id="calTitle">달력</span></span></span></span><span class="mnav"><button id="mPrev" aria-label="지난달">‹</button><button id="mNext" aria-label="다음 달">›</button></span></h3>
-    <div class="legend"><span><i class="lg ev"></i>캘린더 일정</span><span><i class="lg cr"></i>병원·예약</span><span><i class="lg du"></i>기한</span><span><i class="lg ex"></i>운동</span><span><i class="lg rt"></i>루틴 달성률</span></div>
+    <div class="legend"><span><i class="lg ev"></i>캘린더 일정</span><span><i class="lg cr"></i>병원·예약</span><span><i class="lg ex"></i>운동</span><span><i class="lg rt"></i>루틴 달성률</span></div>
     <div class="month" id="month"></div>
     <p class="sub" id="weekTitle">이번 주</p>
     <div class="wk" id="wk"></div>
@@ -557,8 +557,7 @@ function dayItems(d){
   const evT=(ev[k]||[]).map(e=>e.title).join(' ');
   care.forEach(x=>{if(x.st==='완료')return;if([x.where,x.name].some(s=>s&&evT.includes(String(s).split(/[ (]/)[0])))return;
     if(x.next&&ymd(pd(x.next)||new Date(0))===k)out.push({t:'',title:x.name,kind:'cr',care:x});
-    else if(!x.next&&x.due&&ymd(pd(x.due)||new Date(0))===k)out.push({t:'',title:x.name+' 기한',kind:'du',care:x});});
-  todos.forEach(x=>{if(evT.includes(x.name.slice(0,4)))return;if(x.st!=='완료'&&x.due&&ymd(pd(x.due)||new Date(0))===k)out.push({t:'',title:x.name,kind:'du',todo:x})});
+});
   return out.sort((a,b)=>(a.t||'00').localeCompare(b.t||'00'));
 }
 const stBtn=x=>{const c=x.st==='예약함'||x.st==='다니는 중'?'s1':x.st==='완료'?'s2':'';return `<button class="${c}" data-r="${x.row}">${esc(x.st)}</button>`};
