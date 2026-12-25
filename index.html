@@ -381,23 +381,18 @@ html{scroll-behavior:smooth}
 .lg.ex{background:#7a5bd0}.mc .mt.ex{background:color-mix(in srgb,#7a5bd0 20%,transparent);color:light-dark(#5a3fb0,#c9b8ff)}.chip.ex{background:color-mix(in srgb,#7a5bd0 18%,transparent);color:light-dark(#5a3fb0,#c9b8ff)}
 .svq{display:flex;gap:6px;align-items:center}.svq input{width:120px;padding:7px 10px;border:1px solid var(--hair);border-radius:10px;font-size:14px;background:transparent;color:var(--ink)}
 
-#s-skin{--sk-berry:light-dark(#a3245f,#ffb3dc);--sk-pink:light-dark(#ffd3ea,#4a1d3d);--sk-lilac:light-dark(#e6d6ff,#2e1f4d);--sk-candy:light-dark(#ff6fb5,#ff8cc6);--sk-face:light-dark(#fff,#2a1626)}
-#s-skin .sk-box{position:relative;overflow:hidden;margin-top:14px;padding:16px 14px 18px;border-radius:30px;background:linear-gradient(140deg,var(--sk-pink),var(--sk-lilac));border:2px solid light-dark(#fff,#5a2d55);box-shadow:0 6px 18px light-dark(#f7b8d966,#0008),inset 0 2px 0 light-dark(#ffffffb3,#ffffff14)}
-#s-skin .sk-star{position:absolute;width:14px;height:14px;fill:light-dark(#fff,#ffd6ee);opacity:.9}
-#s-skin .sk-star:nth-of-type(1){top:12px;right:18px}
-#s-skin .sk-star:nth-of-type(2){top:30px;right:40px;width:8px;height:8px;opacity:.7}
-#s-skin .sk-lb{margin:0 0 12px 4px;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-size:14px;font-weight:800;color:var(--sk-berry);letter-spacing:.03em}
-#s-skin .sk-chips{display:flex;flex-wrap:wrap;gap:10px}
-#s-skin .sk-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 16px 7px 7px;border-radius:999px;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-size:15px;font-weight:700;color:var(--sk-berry);background:linear-gradient(180deg,var(--sk-face) 40%,light-dark(#ffe8f4,#3a1a34));border:1.5px solid light-dark(#ffb6dc,#7a3a6e);box-shadow:0 3px 0 light-dark(#ffb6dc,#7a3a6e)}
-#s-skin .sk-gem{position:relative;display:inline-grid;place-items:center;width:28px;height:26px;flex:none}
-#s-skin .sk-gem svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 1px #b44be155)}
-#s-skin .sk-gem b{position:relative;margin-top:-3px;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 1px #8a1f5588}
-#s-skin .sk-chip.hl{color:#fff;background:linear-gradient(135deg,#ff7cc0,#c48cff);border-color:#fff;box-shadow:0 3px 0 #b46cd9,0 0 14px #ff9ed299}
+#s-skin .sk-box{margin-top:12px;padding:14px 12px 16px;border-radius:24px;background:var(--bg);border:1px solid var(--hair)}
+#s-skin .sk-lb{margin:0 0 12px 2px;font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:7px}
+#s-skin .sk-li{width:20px;height:20px}
+#s-skin .sk-chips{display:flex;flex-wrap:wrap;gap:8px}
+#s-skin .sk-chip{display:inline-flex;align-items:center;gap:9px;padding:5px 15px 5px 5px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:15px;line-height:1.2;color:var(--ink)}
+#s-skin .sk-ic{position:relative;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--chip);flex:none}
+#s-skin .sk-ic img{width:26px;height:26px}
+#s-skin .sk-ic b{position:absolute;top:-4px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--rose);color:var(--onrose);font-size:10px;font-weight:700;display:grid;place-items:center;border:1.5px solid var(--bg)}
 #s-skin #skinMeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-#s-skin .sk-badge{padding:4px 12px;border-radius:999px;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-size:12px;font-weight:800;color:var(--sk-berry);background:var(--sk-pink);border:1.5px solid light-dark(#ffb6dc,#7a3a6e)}
-#s-skin .sk-badge.gl{color:#fff;background:linear-gradient(135deg,#ff7cc0,#c48cff);border-color:transparent}
-#s-skin .sk-badge.lv{background:var(--sk-lilac);border-color:light-dark(#cdb4ff,#5a4690)}
-#s-skin .sk-note{margin-top:12px;color:var(--sk-berry);opacity:.75}
+#s-skin .sk-badge{padding:3px 11px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ink)}
+#s-skin .sk-badge:first-child{background:var(--rose);border-color:var(--rose);color:var(--onrose)}
+#s-skin .sk-note{margin-top:10px}
 </style>
 </head>
 <body style="padding-top:env(safe-area-inset-top)">
@@ -551,22 +546,21 @@ function row(d){const i=dayIdx(d);rows[i]=rows[i]||[];return rows[i]}
 function rate(r){const {items,w}=cols();let o=0,n=0;items.forEach(i=>{if(r[i]==='-')return;n++;if(r[i]==='O')o++});if(w>0&&r[w]!=='-'){n++;if(r[w])o++}return n?Math.round(o/n*100):null}
 
 const STEPS={'마인드':'<b>아침 한마디</b> "나는 이미 예쁘다. 나는 더 예뻐질 것이다. 노력할 거니까."<br>1 예뻐지고 싶은 마음, 남에게 예뻐 보이고 싶은 마음을 솔직하게 인정한다<br>2 겁 때문에 닫지 않는다. 먼저 움직이고 경험한다<br>3 예쁜 여자를 질투하지 않고 좋아한다. 나도 같은 부류다<br>4 집착하지 않는다. 이미 빛나는 내가 조금 더 빛나는 것이다<br>5 특별하지 않아도 된다. 평범한 내가 스트레스 없이 관리한다<br>6 기분은 좋음에 맞추고, 미소를 장착한다','아침 청결':'양치 → 혀 닦기 → 데오드란트 · 5분','저녁 청결':'워터픽 → 양치 2분 → 혀 닦기 → 치간칫솔 → 치실 → 가글 → 클렌징 → 바디로션 + 발 크림(발바닥·뒤꿈치) → 드리클로(발 말린 뒤 발가락 사이 · 겨드랑이) · 20분','주간 청결(일)':'손톱·발톱 정리 · 베개 커버·수건 빨래 · 메이크업 브러시·퍼프 세척 · 정향 씹고 뱉기 + 정향 오일 · 33분'};
-const SK_GEM=n=>`<span class="sk-gem"><svg viewBox="0 0 24 22" aria-hidden="true"><defs><linearGradient id="skg${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ed2"/><stop offset=".55" stop-color="#ff5fae"/><stop offset="1" stop-color="#b44be1"/></linearGradient></defs><path d="M12 21L2.2 10.4A5.6 5.6 0 0112 3.6a5.6 5.6 0 019.8 6.8z" fill="url(#skg${n})"/><path d="M12 21L7 9.5 12 3.6 17 9.5z" fill="#fff" opacity=".22"/><path d="M2.2 10.4L7 9.5 12 21z M21.8 10.4L17 9.5 12 21z" fill="#7a1fa8" opacity=".18"/><path d="M5.2 6.2a3.4 3.4 0 013.6-1.3" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".85"/></svg><b>${n}</b></span>`;
-const SK_STAR='<svg class="sk-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>';
-const SKIN_TAIL=['토리든 세럼 2겹','보충 세럼','아토베리어 크림','아이크림'];
-const SKIN_N={peel:['각질 밤',['각질 패드']],ret:['레티날 밤',['토너','레티날 (부분)']],rest:['쉬는 밤',['토너']]};
+const skI=(k,c='')=>`<img class="${c}" src="img/sk/${k}.svg" alt="" width="24" height="24">`;
+const SKIN_TAIL=[['토리든 세럼 2겹','droplet'],['보충 세럼','test_tube'],['아토베리어 크림','jar'],['아이크림','eye']];
+const SKIN_N={peel:['각질 밤',[['각질 패드','bubbles']]],ret:['레티날 밤',[['토너','droplet'],['레티날 (부분)','glowing_star']]],rest:['쉬는 밤',[['토너','droplet']]]};
 const SKIN_W=[['rest',0],['rest',1],['ret',0],['rest',1],['peel',0],['ret',1],['rest',1]];
 const SKIN_HAIR=[5,6], SKIN_SCRUB=[5];
 function skin(d){const wd=d.getDay(),[k,g]=SKIN_W[wd],[nm,head]=SKIN_N[k],sat=wd===6,hair=SKIN_HAIR.includes(wd),scrub=SKIN_SCRUB.includes(wd);
-  const box=(t,a,hl)=>`<div class="sk-box">${SK_STAR}${SK_STAR}<p class="sk-lb">${t}</p><div class="sk-chips">${a.map((s,i)=>`<span class="sk-chip ${hl&&i===a.length-1?'hl':''}">${SK_GEM(i+1)}${esc(s)}</span>`).join('')}</div></div>`;
-  const night=[...head,...SKIN_TAIL,...(g?['겔 마스크']:[])];
-  const shower=[...(hair?['헤어팩']:[]),...(scrub?['때밀기 · 바디 스크럽']:[]),...(sat?['간이 제모']:[])];
+  const box=(t,ic,a)=>`<div class="sk-box"><p class="sk-lb">${skI(ic,'sk-li')}${t}</p><div class="sk-chips">${a.map(([s,c],i)=>`<span class="sk-chip"><span class="sk-ic">${skI(c)}<b>${i+1}</b></span>${esc(s)}</span>`).join('')}</div></div>`;
+  const night=[...head,...SKIN_TAIL,...(g?[['겔 마스크','steam']]:[])];
+  const shower=[...(hair?[['헤어팩','massage']]:[]),...(scrub?[['때밀기 · 바디 스크럽','sponge']]:[]),...(sat?[['간이 제모','razor']]:[])];
   let h='';
-  if(shower.length)h+=box('샤워할 때',shower);
-  if(sat)h+=box('샤워하고 나와서',['압출 15분','홈 레이저 제모','바디로션']);
-  h+=box('밤 스킨케어',night,g);
+  if(shower.length)h+=box('샤워할 때','shower',shower);
+  if(sat)h+=box('샤워하고 나와서','sparkles',[['압출 15분','mirror'],['홈 레이저 제모','sparkles'],['바디로션','lotion_bottle']]);
+  h+=box('밤 스킨케어','crescent_moon',night);
   const notes=[k==='peel'?'오늘은 겔 마스크 안 해요':'',sat?'겨드랑이 드리클로는 오늘 쉬어요':'','피부가 뒤집어진 날은 쉬는 밤으로'].filter(Boolean);
-  $('skinMeta').innerHTML=`<span class="sk-badge">${nm}</span>${g?'<span class="sk-badge gl">겔 마스크</span>':''}${hair?'<span class="sk-badge lv">헤어팩</span>':''}${scrub?'<span class="sk-badge lv">때밀기</span>':''}`;
+  $('skinMeta').innerHTML=[nm,g?'겔 마스크':'',hair?'헤어팩':'',scrub?'때밀기':''].filter(Boolean).map(x=>`<span class="sk-badge">${x}</span>`).join('');
   $('skin').innerHTML=h+`<p class="hint sk-note">${notes.join(' · ')}</p>`}
 function render(){
   const d=cur, r=row(d), {items,w,m}=cols();
