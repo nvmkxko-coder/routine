@@ -534,12 +534,12 @@ function rate(r){const {items,w}=cols();let o=0,n=0;items.forEach(i=>{if(r[i]===
 const STEPS={'마인드':'<b>아침 한마디</b> "나는 이미 예쁘다. 나는 더 예뻐질 것이다. 노력할 거니까."<br>1 예뻐지고 싶은 마음, 남에게 예뻐 보이고 싶은 마음을 솔직하게 인정한다<br>2 겁 때문에 닫지 않는다. 먼저 움직이고 경험한다<br>3 예쁜 여자를 질투하지 않고 좋아한다. 나도 같은 부류다<br>4 집착하지 않는다. 이미 빛나는 내가 조금 더 빛나는 것이다<br>5 특별하지 않아도 된다. 평범한 내가 스트레스 없이 관리한다<br>6 기분은 좋음에 맞추고, 미소를 장착한다','아침 청결':'양치 → 혀 닦기 → 데오드란트 · 5분','저녁 청결':'워터픽 → 양치 2분 → 혀 닦기 → 치간칫솔 → 치실 → 가글 → 클렌징 → 바디로션 + 발 크림(발바닥·뒤꿈치) → 드리클로(발 말린 뒤 발가락 사이 · 겨드랑이) · 20분','주간 청결(일)':'손톱·발톱 정리 · 베개 커버·수건 빨래 · 메이크업 브러시·퍼프 세척 · 정향 씹고 뱉기 + 정향 오일 · 33분'};
 const SKIN_AM='물 세안 → 토너 → 히알루론산 세럼 → 크림 얇게 → 아이크림 → 선크림';
 const SKIN_TAIL='토리든 히알루론산 세럼 2겹 → 보충 세럼(에스트라 / 아누아 히알루론산 / 아누아 PDRN) → 에스트라 아토베리어 크림(이마는 얇게) → 아이크림';
-const SKIN_N={peel:['각질 밤','각질 패드(메디큐브 제로 패드 / 마몽드 토너) → '],ret:['레티날 밤','토너 → 셀리맥스 레티날 → '],rest:['쉬는 밤','토너 → ']};
-const SKIN_W=[['rest',0],['peel',1],['ret',0],['rest',1],['peel',0],['ret',1],['rest',1]];
+const SKIN_N={peel:['각질 밤 (주 1번)','각질 패드(메디큐브 제로 패드 / 마몽드 토너) → '],ret:['레티날 밤','토너 → 셀리맥스 레티날(부분) → '],rest:['쉬는 밤','토너 → ']};
+const SKIN_W=[['rest',0],['rest',1],['ret',0],['rest',1],['peel',0],['ret',1],['rest',1]];
 function skin(d){const [k,g]=SKIN_W[d.getDay()],[nm,head]=SKIN_N[k],sat=d.getDay()===6;
   $('skinMeta').textContent=nm+(g?' · 겔 마스크':'');
   const sat1=sat?`<div class="item"><b><details><summary>토요일 몸 관리</summary><small class="stp">샤워 때 간이 제모 → 샤워 직후 압출 15분(하얗게 올라온 것만, 손·압출기 소독) → 홈 레이저 제모 → 바디로션 → 겔 마스크 · 겨드랑이 드리클로는 오늘 쉼</small></details></b></div>`:'';
-  $('skin').innerHTML=`<div class="item"><b><details><summary>밤 · ${nm}</summary><small class="stp">${head}${SKIN_TAIL}${g?' → 겔 마스크 15~20분 (자기 전 떼기)':''}</small></details></b></div>${sat1}<p class="hint">피부가 뒤집어진 날은 요일 상관없이 쉬는 밤</p>`}
+  $('skin').innerHTML=`<div class="item"><b><details><summary>밤 · ${nm}</summary><small class="stp">${k==='ret'&&g?'토너 → 겔 마스크 15~20분 → 떼기 → 셀리맥스 레티날(부분) → ':head}${SKIN_TAIL}${g&&k!=='ret'?' → 겔 마스크 15~20분 (자기 전 떼기)':''}${k==='peel'?' · 오늘은 겔 마스크 안 함':''}</small></details></b></div>${sat1}<p class="hint">피부가 뒤집어진 날은 요일 상관없이 쉬는 밤</p>`}
 function render(){
   const d=cur, r=row(d), {items,w,m}=cols();
   $('date').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;setHero(d);
