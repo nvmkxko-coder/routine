@@ -392,6 +392,13 @@ html{scroll-behavior:smooth}
 #s-skin .sk-badge{padding:3px 11px;border-radius:999px;border:1px solid var(--hair);font-size:12px;font-weight:700;color:var(--ink)}
 #s-skin .sk-badge:first-child{background:var(--rose);border-color:var(--rose);color:var(--onrose)}
 #s-skin .sk-note{margin-top:12px}
+.exs{display:grid;gap:6px;margin-top:10px}
+.exr{display:grid;grid-template-columns:52px 44px 1fr;align-items:center;gap:8px;padding:9px 12px;border-radius:14px;border:1px solid var(--hair);font-size:14.5px}
+.exr .exd{color:var(--soft);font-variant-numeric:tabular-nums}
+.exr b{font-weight:700}
+.exr.past{opacity:.45}
+.exr.cur{border-color:var(--rose);background:var(--chip)}
+.exr.cur b{color:var(--rose)}
 </style>
 </head>
 <body style="padding-top:env(safe-area-inset-top)">
@@ -771,14 +778,13 @@ function renderSurg(){
     <p class="gcat">${ref.getMonth()+1}월 일요일 점검</p>${wk.map(wrow).join('')}
     <p class="hint">매주 일요일 밤 9시 알림이 오면, 그때까지 모은 총액을 입력해요.</p></div>`;
 }
-function renderEx(){
-  const ei=head.findIndex(h=>String(h).trim().startsWith('운동'));const box=$('ex');if(!box||ei<0)return;
-  const today=local(new Date()),ms=[...Array(12)].map((_,m)=>{const ds=[];for(let d=new Date(2027,m,1);d.getMonth()===m;d=addD(d,1))ds.push(d);
-    const pl=ds.filter(d=>{const c=rows[dayIdx(d)]?.[ei];return c!=='-'}),dn=pl.filter(d=>rows[dayIdx(d)]?.[ei]==='O').length;
-    const wk={};pl.forEach(d=>{const k=ymd(monOf(d));wk[k]=(wk[k]||0)+1});const f=Math.max(0,...Object.values(wk));return{m,p:pl.length,d:dn,f}});
-  const mx=Math.max(...ms.map(x=>x.p),1),cm=today<START?0:today.getFullYear()===2027?today.getMonth():-1;
-  box.innerHTML=`<div class="exg">${ms.map(x=>`<div class="exc ${x.m===cm?'cur':''}"><small>${x.f?'주'+x.f:'쉼'}</small><span class="exb" style="height:${Math.max(3,Math.round(x.p/mx*76))}px"><i style="height:${x.p?Math.round(x.d/x.p*100):0}%"></i></span><small>${x.m+1}월</small></div>`).join('')}</div><p class="hint">막대 높이 = 그달 해야 할 운동 횟수 · 채워진 만큼 = 한 횟수</p>`;
-  const c=ms[cm];$('exNow').textContent=c?`${c.m+1}월 주${c.f} · 완료 ${c.d}/${c.p}회`:'';
+const EXS=[['2027-01-01','주1','토 필라'],['2027-02-27','쉼','코 수술 회복'],['2027-03-27','주1','토 필라 다시'],['2027-04-01','준비','4월 안에 발레학원 체험 · 결정'],['2027-06-15','주2','토 필라 + 수 발레'],['2027-09-15','주3','토 필라 + 화·목 발레']];
+function renderEx(){const box=$('ex');if(!box)return;
+  const today=local(new Date()),ref=today<START?START:today,ds=EXS.map(x=>pd(x[0]));
+  let ci=-1;ds.forEach((d,i)=>{if(d<=ref)ci=i});
+  const nx=EXS.findIndex((x,i)=>ds[i]>ref&&x[1].startsWith('주'));
+  box.innerHTML=`<div class="exs">${EXS.map((x,i)=>`<div class="exr ${i===ci?'cur':i<ci?'past':''}"><span class="exd">${ds[i].getMonth()+1}/${ds[i].getDate()}</span><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div><p class="hint">늘리기 전에 Claude가 확인해요: 지난 4주 빠진 날 1번 이하 · 회사·잠 안 밀림 · 비용 예산 안. 아니면 한 달 더 유지.</p>`;
+  $('exNow').textContent=nx>=0?`다음 ${ds[nx].getMonth()+1}/${ds[nx].getDate()} ${EXS[nx][1]} · D-${Math.round((ds[nx]-ref)/864e5)}`:'';
 }
 function renderHist(){
   if(!$('hist'))return;
