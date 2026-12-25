@@ -539,7 +539,7 @@ const SKIN_W=[['rest',0],['peel',1],['ret',0],['rest',1],['peel',0],['ret',1],['
 function skin(d){const [k,g]=SKIN_W[d.getDay()],[nm,head]=SKIN_N[k],sat=d.getDay()===6;
   $('skinMeta').textContent=nm+(g?' · 겔 마스크':'');
   const sat1=sat?`<div class="item"><b><details><summary>토요일 몸 관리</summary><small class="stp">샤워 때 간이 제모 → 샤워 직후 압출 15분(하얗게 올라온 것만, 손·압출기 소독) → 홈 레이저 제모 → 바디로션 → 겔 마스크 · 겨드랑이 드리클로는 오늘 쉼</small></details></b></div>`:'';
-  $('skin').innerHTML=`<div class="item"><b><details><summary>아침</summary><small class="stp">${SKIN_AM}</small></details></b></div><div class="item"><b><details><summary>밤 · ${nm}</summary><small class="stp">${head}${SKIN_TAIL}${g?' → 겔 마스크 15~20분 (자기 전 떼기)':''}</small></details></b></div>${sat1}<p class="hint">피부가 뒤집어진 날은 요일 상관없이 쉬는 밤</p>`}
+  $('skin').innerHTML=`<div class="item"><b><details><summary>밤 · ${nm}</summary><small class="stp">${head}${SKIN_TAIL}${g?' → 겔 마스크 15~20분 (자기 전 떼기)':''}</small></details></b></div>${sat1}<p class="hint">피부가 뒤집어진 날은 요일 상관없이 쉬는 밤</p>`}
 function render(){
   const d=cur, r=row(d), {items,w,m}=cols();
   $('date').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;setHero(d);
