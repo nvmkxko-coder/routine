@@ -57,6 +57,7 @@ h3 small{font:400 13px "Noto Sans KR",sans-serif;color:var(--soft)}
 .item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--hair);position:relative;z-index:1}
 .item b{flex:1;font-weight:500;font-size:16px}
 .item.o b{color:var(--soft)}
+.item summary{cursor:pointer;list-style:none}.item summary::-webkit-details-marker{display:none}.item summary::after{content:" ▾";font-size:11px;color:var(--soft)}.item .stp{display:block;margin-top:4px;font-size:12.5px;line-height:1.5;color:var(--soft);font-weight:400;text-decoration:none}
 .item .win{width:84px;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:500 16px "Noto Sans KR",sans-serif;background:transparent;color:var(--ink);text-align:right}
 .item button{height:38px;min-width:64px;border-radius:99px;border:0;background:var(--chip);color:var(--soft);font:500 14px "Noto Sans KR",sans-serif;cursor:pointer;padding:0 14px;transition:background .2s,color .2s}
 .item button.o.on{background:var(--rose);color:var(--onrose)}
@@ -426,7 +427,7 @@ html{scroll-behavior:smooth}
   <div class="pane" data-p="dash">
   <section id="s-cycle"><h3><span class="sh"><span><span class="tt">2027 사이클</span></span></span><small>뷰티 · 커리어 · 쉬는 기간</small></h3><div id="cycle"></div></section>
   <section id="s-week1"><h3><span class="sh"><span><span class="tt">한 주 모양</span></span></span><small>1년 내내 같음</small></h3>
-    <div class="w1"><b>매일</b><span>루틴 체크 (청결·고데기·자세·미소 셀카·마인드)</span><b>평일 21:00</b><span>그달 할 일 (앱 '오늘 할 일' 한 줄)</span><b>토요일</b><span>운동 · 물단식 · 다음 주 메뉴</span><b>일요일 아침</b><span>몸무게 재기 (루틴 체크 안에 입력칸)</span><b>토·일 14:00</b><span>큰 일 몰아서 (병원·상담·큰 KPI)</span><b>일요일 21:00</b><span>양악 저축 입력 · 다음 주 10분 보기</span></div>
+    <div class="w1"><b>매일</b><span>루틴 체크 (청결·고데기·자세·미소 셀카·마인드)</span><b>평일 21:00</b><span>그달 할 일 (앱 '오늘 할 일' 한 줄)</span><b>토요일</b><span>운동 · 물단식 · 다음 주 메뉴</span><b>일요일</b><span>아침 몸무게 · 주간 청결 (손발톱·빨래·브러시)</span><b>토·일 14:00</b><span>큰 일 몰아서 (병원·상담·큰 KPI)</span><b>일요일 21:00</b><span>양악 저축 입력 · 다음 주 10분 보기</span></div>
   </section>
   <section id="s-big"><h3><span class="sh"><span><span class="tt">2027 전체 목록</span></span></span></h3><div id="cats2"></div></section>
   <section id="s-score">
@@ -526,6 +527,7 @@ function cols(){
 function row(d){const i=dayIdx(d);rows[i]=rows[i]||[];return rows[i]}
 function rate(r){const {items,w}=cols();let o=0,n=0;items.forEach(i=>{if(r[i]==='-')return;n++;if(r[i]==='O')o++});if(w>0&&r[w]!=='-'){n++;if(r[w])o++}return n?Math.round(o/n*100):null}
 
+const STEPS={'아침 청결':'혀 닦기 → 양치 → 세안 → 데오드란트 · 10분','저녁 청결':'치실 → 양치 2분 → 혀 닦기 → 가글 → 클렌징 → 샤워 → 바디로션 · 20분','주간 청결(일)':'손톱·발톱 정리 · 베개 커버·수건 빨래 · 메이크업 브러시·퍼프 세척 · 30분'};
 function render(){
   const d=cur, r=row(d), {items,w,m}=cols();
   $('date').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;setHero(d);
@@ -535,7 +537,8 @@ function render(){
   const wRow=wOn?`<div class="item ${wv?'o':''}"><b>몸무게</b><input id="wIn" class="win" type="number" inputmode="decimal" step="0.1" placeholder="kg" value="${esc(wv)}" aria-label="몸무게 kg"><button class="o ${wv?'on':''}" id="wSave">${wv?'완료':'저장'}</button></div>`:'';
   $('items').innerHTML=list.length?list.map(i=>{
     const v=r[i]||'';
-    return `<div class="item ${v==='O'?'o':''}"><b>${esc(head[i])}</b><button class="o ${v==='O'?'on':''}" data-c="${i}" data-v="O" aria-pressed="${v==='O'}">완료</button></div>`}).join('')+wRow:(wRow||'<p class="note">오늘은 체크할 루틴이 없어요.</p>');
+    const nm=String(head[i]).trim(),st=STEPS[nm];
+    return `<div class="item ${v==='O'?'o':''}"><b>${st?`<details><summary>${esc(nm.replace('(일)',''))}</summary><small class="stp">${st}</small></details>`:esc(head[i])}</b><button class="o ${v==='O'?'on':''}" data-c="${i}" data-v="O" aria-pressed="${v==='O'}">완료</button></div>`}).join('')+wRow:(wRow||'<p class="note">오늘은 체크할 루틴이 없어요.</p>');
   const p=rate(r);
   {const wn=wOn?1:0,o=list.filter(i=>r[i]==='O').length+(wOn&&r[w]?1:0),n=list.length+wn;$('itemsMeta').innerHTML=n?`<b>${o}</b> / ${n} 완료`:'쉬는 날';}
   $('rateBar').style.width=(p??0)+'%';
