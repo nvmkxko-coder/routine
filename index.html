@@ -471,7 +471,7 @@ html{scroll-behavior:smooth}
   <div class="pane" data-p="dash">
   <section id="s-cycle"><h3><span class="sh"><span><span class="tt">2027 사이클</span></span></span><small>뷰티 · 커리어 · 쉬는 기간</small></h3><div id="cycle"></div></section>
   <section id="s-week1"><h3><span class="sh"><span><span class="tt">한 주 모양</span></span></span><small>1년 내내 같음</small></h3>
-    <div class="w1"><b>매일</b><span>루틴 체크 (청결·고데기·자세·미소 셀카·마인드)</span><b>평일 21:00</b><span>그달 할 일 (앱 '오늘 할 일' 한 줄)</span><b>토요일</b><span>운동 · 물단식 · 다음 주 메뉴</span><b>일요일</b><span>아침 몸무게 · 주간 청결 (손발톱·빨래·브러시)</span><b>토·일 14:00</b><span>큰 일 몰아서 (병원·상담·큰 KPI)</span><b>일요일 21:00</b><span>양악 저축 입력 · 다음 주 10분 보기</span></div>
+    <div class="w1"><b>매일</b><span>루틴 체크 (청결·고데기·자세·미소 셀카·마인드)</span><b>평일 21:00</b><span>그달 할 일 (앱 '오늘 할 일' 한 줄)</span><b>토요일</b><span>운동 · 물단식 · 다음 주 메뉴</span><b>일요일</b><span>아침 몸무게 · 주간 청결 (손발톱·빨래·브러시)</span><b>토·일 14:00</b><span>큰 일 몰아서 (병원·상담·큰 KPI)</span><b>일요일 21:00</b><span>보증금 저축 입력 · 다음 주 10분 보기</span></div>
   </section>
   <section id="s-big"><h3><span class="sh"><span><span class="tt">2027 전체 목록</span></span></span></h3><div id="cats2"></div></section>
   <section id="s-score">
@@ -482,7 +482,7 @@ html{scroll-behavior:smooth}
     <div class="tdsum" id="tdSum"></div>
     <div id="todos"><p class="hint">불러오는 중…</p></div>
   </section>
-  <section id="s-surg"><h3><span class="sh"><img class="cameo" src="img/brunette.jpg" alt="" style="object-position:50% 25%"><span><span class="tt">양악 저축</span></span></span><small>매주 일요일 입력</small></h3><div id="surg"><p class="hint">불러오는 중…</p></div></section>
+  <section id="s-surg"><h3><span class="sh"><img class="cameo" src="img/brunette.jpg" alt="" style="object-position:50% 25%"><span><span class="tt">보증금 저축</span></span></span><small>매주 일요일 입력</small></h3><div id="surg"><p class="hint">불러오는 중…</p></div></section>
   <section id="s-agenda"><h3><span class="sh"><span><span class="tt">다가오는 일정</span></span></span><small>2주</small></h3>
 
     <div id="agenda"><p class="hint">불러오는 중…</p></div>
@@ -713,7 +713,7 @@ function goalProg(x){
   if(x.name==='미소 셀카'&&ci!=null){const c=rows.filter(r=>r&&r[ci]==='O').length;return{txt:c+' / '+x.tgt+'장',p:Math.min(100,Math.round(c/x.tgt*100))}}
   if(x.st==='루틴'&&ci!=null){let o=0,n=0;mDays.forEach(d=>{const c=row(d)[ci];if(c==='-')return;n++;if(c==='O')o++});return{txt:n?'이번 달 '+Math.round(o/n*100)+'% 완료':'1월 1일부터 기록',p:n?Math.round(o/n*100):0}}
   let cur=parseFloat(String(x.cur).replace(/,/g,''));const tgt=parseFloat(String(x.tgt).replace(/,/g,''));
-  if(x.name.includes('양악'))cur=savedNow();
+  if(x.name.includes('보증금'))cur=savedNow();
   if(tgt>0&&!isNaN(cur)){const p=Math.min(100,Math.round(cur/tgt*100));return{txt:x.unit==='원'?won(cur)+' / '+won(tgt):cur+' / '+tgt+x.unit,p}}
   return null;
 }
@@ -735,7 +735,7 @@ function renderTodos(){
     :`<p class="hint">${tdTab==='w'?'이번 주':'이번 달'}에 정해진 할 일이 없어요.</p>`;
 }
 function todayTasks(){const d=cur||START,key=ymd(d),isT=+d===+local(new Date())||(local(new Date())<START&&+d===+START);
-  return todos.filter(t=>t.kind==='할 일'&&(!t.who||t.who.includes('남경'))&&!t.name.includes('양악 자금')&&(t.due===key||(isT&&t.st!=='완료'&&!t.name.startsWith('놀이 · ')&&pd(t.due)&&pd(t.due)<d))).sort((a,b)=>(a.st==='완료')-(b.st==='완료')||a.due.localeCompare(b.due))}
+  return todos.filter(t=>t.kind==='할 일'&&(!t.who||t.who.includes('남경'))&&!t.name.includes('보증금 저축')&&(t.due===key||(isT&&t.st!=='완료'&&!t.name.startsWith('놀이 · ')&&pd(t.due)&&pd(t.due)<d))).sort((a,b)=>(a.st==='완료')-(b.st==='완료')||a.due.localeCompare(b.due))}
 const bigOf=c=>/커리어/.test(c)?'커리어':/인간/.test(c)?'인간관계':(/^돈$|재력/.test(c))?'재력':/시스템|기타/.test(c)?'기타':'미모';
 function tdRow(x){const key=ymd(cur||START),done=x.st==='완료',late=!done&&x.due!==key;
   return `<div class="td ${done?'done':''}"><b>${esc(x.name)}</b><span class="act"><button class="${done?'on':''}" data-t="${x.row}" data-k="d">완료</button></span>${late?`<small><span class="late">밀림 · ${mdy(x.due)}</span></small>`:''}</div>`}
@@ -745,7 +745,7 @@ function renderToday(){
   if(!$('tdy'))return;
   const d=cur, key=ymd(d), isT=+d===+local(new Date())||(local(new Date())<START&&+d===+START);
   const mine=t=>!t.who||t.who.includes('남경');
-  const L=todos.filter(t=>t.kind==='할 일'&&mine(t)&&!t.name.includes('양악 자금')&&(t.due===key||(isT&&t.st!=='완료'&&!t.name.startsWith('놀이 · ')&&pd(t.due)&&pd(t.due)<d))).sort((a,b)=>(a.st==='완료')-(b.st==='완료')||a.due.localeCompare(b.due));
+  const L=todos.filter(t=>t.kind==='할 일'&&mine(t)&&!t.name.includes('보증금 저축')&&(t.due===key||(isT&&t.st!=='완료'&&!t.name.startsWith('놀이 · ')&&pd(t.due)&&pd(t.due)<d))).sort((a,b)=>(a.st==='완료')-(b.st==='완료')||a.due.localeCompare(b.due));
   const dn=L.filter(t=>t.st==='완료').length, mins=L.filter(t=>t.st!=='완료').reduce((a,t)=>a+(t.min||0),0);
   $('tdyMeta').textContent=L.length?`${dn} / ${L.length} 완료${mins?` · 남은 시간 ${mins>=60?Math.floor(mins/60)+'시간 ':''}${mins%60?mins%60+'분':''}`:''}`:'';
   $('tdy').className='tdy';
@@ -765,14 +765,16 @@ function todoAct(row,k){const x=todos.find(y=>y.row===row);if(!x||!mcp)return;co
   saveTodo(x,old)}
 // --- 이번 주·이번 달 달성 ---
 const SAVE_M=2500000, SAVE_START=new Date(2027,0,1);
+const SAVE_GOAL=()=>saves.length?saves[saves.length-1].tgt:10940000;
+const mTgt=(y,m)=>{let t=0;saves.forEach(x=>{const d=pd(x.date);if(d&&(d.getFullYear()<y||(d.getFullYear()===y&&d.getMonth()<=m)))t=x.tgt});return t};
 const saveExp=d=>{if(d<SAVE_START)return 0;if(saves.length){const r=saves.find(x=>pd(x.date)>=d);if(r&&pd(r.date).getMonth()===d.getMonth())return r.tgt;return Math.min(12*SAVE_M,SAVE_M*(d.getMonth()+1))}const m=(d.getFullYear()-2027)*12+d.getMonth(), dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return Math.min(12*SAVE_M,Math.round(SAVE_M*(m+d.getDate()/dim)))};
-const saveRows=()=>todos.filter(t=>t.name.includes('양악 자금'));
+const saveRows=()=>todos.filter(t=>t.name.includes('보증금 저축'));
 const savedBy=d=>{let v=null;saves.forEach(x=>{const xd=pd(x.date);if(x.amt!=null&&xd&&xd<=d)v=x.amt});return v};
 const savedNow=()=>{let v=0;saves.forEach(x=>{if(x.amt!=null)v=x.amt});return v};
 function periodStats(from,to,upto){
   const ds=[];for(let d=new Date(from);d<=to;d=addD(d,1))if(inRange(d)&&d<=upto)ds.push(new Date(d));
   let s=0,n=0;ds.forEach(d=>{const q=rate(row(d));if(q!=null){s+=q;n++}});
-  const tl=todos.filter(x=>{const d=pd(x.due);return d&&d>=from&&d<=to&&!x.name.includes('양악 자금')});
+  const tl=todos.filter(x=>{const d=pd(x.due);return d&&d>=from&&d<=to&&!x.name.includes('보증금 저축')});
   const td=tl.filter(x=>x.st==='완료').length, late=tl.filter(x=>x.st!=='완료'&&dleft(x.due)<0).length;
   return{r:n?Math.round(s/n):null,tl:tl.length,td,late};
 }
@@ -788,7 +790,7 @@ function renderScore(){
   $('score').innerHTML=`<div></div><div>이번 주</div><div>이번 달</div>
     <div class="lb" data-go="home">루틴</div>${rC(W)}${rC(M)}
     <div class="lb" data-go="dash">할 일</div>${tC(W)}${tC(M)}
-    <div class="lb" data-go="dash">양악 저축</div>${sC(eW)}${sC(eM)}`;
+    <div class="lb" data-go="dash">보증금 저축</div>${sC(eW)}${sC(eM)}`;
 }
 async function saveWeek(row,n){const x=saves.find(y=>y.row===row);if(!x||!mcp)return;const d=pd(x.date);
   const old={amt:x.amt,at:x.at},nw=new Date(),pad=k=>String(k).padStart(2,'0');
@@ -799,7 +801,7 @@ async function saveWeek(row,n){const x=saves.find(y=>y.row===row);if(!x||!mcp)re
   catch(e){Object.assign(x,old);renderSurg();renderGoals();setSync('저장 실패');showErr('저장하지 못했어요. 다시 눌러 주세요.')}}
 async function inputSave(row){
   if(!mcp)return;const x=saves.find(y=>y.row===row);if(!x)return;const d=pd(x.date);
-  const v=prompt(`${d.getMonth()+1}월 ${d.getDate()}일까지 모은 양악 자금 총액 (원)`,String(x.amt??savedNow()??''));if(v==null)return;
+  const v=prompt(`${d.getMonth()+1}월 ${d.getDate()}일까지 모은 보증금 통장 총액 (원)`,String(x.amt??savedNow()??''));if(v==null)return;
   const n=+String(v).replace(/[^0-9]/g,'');if(isNaN(n))return;
   const old={amt:x.amt,at:x.at},nw=new Date(),pad=k=>String(k).padStart(2,'0');
   x.amt=n;x.at=`${ymd(nw)} ${pad(nw.getHours())}:${pad(nw.getMinutes())}`;renderTd();renderSurg();renderScore();renderHist();renderGoals();setSync('저장 중…');
@@ -811,14 +813,14 @@ async function inputSave(row){
 function renderSurg(){
   if(!$('surg'))return;
   const today=local(new Date()), ref=today<SAVE_START?SAVE_START:today, sun=addD(monOf(ref),6);
-  const face=goals.filter(x=>x.cat==='얼굴'&&!x.name.includes('양악'));
+  const face=goals.filter(x=>x.cat==='얼굴'&&!x.name.includes('양악')&&!x.name.includes('보증금'));
   const sv=savedNow(), cw=saves.find(x=>pd(x.date)>=sun)||saves[saves.length-1], eNow=cw?cw.tgt:0;
-  const pct=Math.min(100,Math.round(sv/30000000*100)), ok=sv>=eNow, gap=eNow-sv;
+  const pct=Math.min(100,Math.round(sv/SAVE_GOAL()*100)), ok=sv>=eNow, gap=eNow-sv;
   const wk=saves.filter(x=>{const d=pd(x.date);return d.getFullYear()===ref.getFullYear()&&d.getMonth()===ref.getMonth()});
   const wrow=x=>{const d=pd(x.date),past=d<today,cur=cw&&x.row===cw.row;const st=x.amt==null?(past?'<span class="no2">✕ 입력 안 함</span>':'<span class="wait">대기</span>'):x.amt>=x.tgt?'<span class="ok">✓ 맞춤</span>':`<span class="no2">✕ ${won(x.tgt-x.amt)} 부족</span>`;
     return `<div class="sw ${cur?'cur':''}"><span class="swd">${d.getMonth()+1}/${d.getDate()} (일)</span><span class="swt">목표 ${won(x.tgt)}</span><span class="swa">${x.amt==null?'-':won(x.amt)}</span>${st}<button data-sv="${x.row}" class="${x.amt==null&&(cur||past)?'on':''}">${x.amt==null?'입력':'고치기'}</button></div>`};
   $('surg').innerHTML=`
-    <div class="sav"><div class="savh"><b>모은 돈</b><span>${won(sv)} <small>/ 3,000만 원</small></span></div>
+    <div class="sav"><div class="savh"><b>모은 돈</b><span>${won(sv)} <small>/ ${won(SAVE_GOAL())}</small></span></div>
     <span class="bar"><i style="width:${pct}%"></i></span>
     <p class="savv">이번 주(${sun.getMonth()+1}/${sun.getDate()})까지 목표 ${won(eNow)} · ${today<SAVE_START?'<span class="wait">1월부터 시작</span>':ok?'<span class="ok">✓ 맞춤</span>':`<span class="no2">✕ ${won(gap)} 부족</span>`}</p>
     <p class="gcat">${ref.getMonth()+1}월 일요일 점검</p>${wk.map(wrow).join('')}
@@ -842,7 +844,7 @@ function renderHist(){
   let mm='';for(let i=0;i<12;i++){const f=new Date(2027,i,1),l=new Date(2027,i+1,0);let c='',txt='-';
     if(f<=today&&today>=START){const x=periodStats(f,l,today);txt=x.r==null?'-':x.r+'%';const ok=(x.r??0)>=80&&x.late===0;c=l<today?(ok?'y':'n'):''}
     mm+=`<div class="${c}">${i+1}월<b>${txt}</b></div>`}
-  $('hist').innerHTML=`<div class="hrow"><span>주별</span><div class="hw">${w}</div></div><div class="hrow"><span>월별</span><div class="hm">${mm}</div></div><div class="legend2"><span><i class="y"></i>달성</span><span><i class="n"></i>못 함</span><span><i></i>아직</span></div><p class="hint">달성 = 루틴 80% 이상 + 기한 지난 할 일 없음 + 양악 저축 목표 맞춤</p>`;
+  $('hist').innerHTML=`<div class="hrow"><span>주별</span><div class="hw">${w}</div></div><div class="hrow"><span>월별</span><div class="hm">${mm}</div></div><div class="legend2"><span><i class="y"></i>달성</span><span><i class="n"></i>못 함</span><span><i></i>아직</span></div><p class="hint">달성 = 루틴 80% 이상 + 기한 지난 할 일 없음 + 보증금 저축 목표 맞춤</p>`;
 }
 function gItem(x){
     const pg=goalProg(x), cls={'시작 전':'s0','탐색 중':'s1','병원 정함':'s1','진행 중':'s2','다니는 중':'s2','완료':'s3','루틴':'s2','스케줄':'s2','미룸':'s0'}[x.st]||'';
@@ -854,7 +856,7 @@ function gItem(x){
     const nx=nxT&&x.st!=='완료'?`<div class="nx">다음: ${esc(nxT)}${nxD?` · <span class="${nl?'late':''}">${nl?'기한 지남':mdy(nxD)+'까지'}</span>`:''}</div>`:'';
     return `<div class="g ${x.st==='완료'?'done':''}"><b>${esc(x.name)}</b><button class="${cls}" data-g="${x.row}">${esc(x.st)}</button><small>${esc(sub)}</small>${pg?`<div class="gb">${pg.p!=null?`<span class="bar"><i style="width:${pg.p}%"></i></span>`:''}<span>${esc(pg.txt)}</span></div>`:''}${stg}${nx}</div>`}
 function weekTodos(match){const today=local(new Date()),sun=addD(monOf(today),6);
-  return todos.filter(t=>t.kind==='할 일'&&t.st!=='완료'&&!t.name.includes('양악 자금')&&match(t)&&(()=>{const d=pd(t.due);return d&&d<=sun})()).sort((a,b)=>a.due.localeCompare(b.due))}
+  return todos.filter(t=>t.kind==='할 일'&&t.st!=='완료'&&!t.name.includes('보증금 저축')&&match(t)&&(()=>{const d=pd(t.due);return d&&d<=sun})()).sort((a,b)=>a.due.localeCompare(b.due))}
 function tdLine(x){const late=dleft(x.due)<0,multi=x.tgt>1&&x.unit!=='원';
   return `<div class="hw1"><span><b>${esc(x.name)}</b><small class="${late?'late':''}">${late?'기한 지남':mdy(x.due)+'까지'}${multi?` · ${x.done}/${x.tgt}${esc(x.unit)}`:''}</small></span><button data-t="${x.row}" data-k="${multi?'p':'d'}">${multi?'＋1':'완료'}</button></div>`}
 function saveCard(){
@@ -865,24 +867,24 @@ function saveCard(){
   return `<div class="svc"><p class="svl">이번 주 목표 <small>${d.getMonth()+1}/${d.getDate()} (일)까지 모은 총액</small></p>
     <p class="svt">${won(cw.tgt)}</p>
     <div class="svi"><input id="svIn" type="text" inputmode="numeric" placeholder="모은 돈 총액 입력 (원)" value="${amt!=null?amt.toLocaleString('ko-KR'):''}"><button data-svsave="${cw.row}">저장</button></div>
-    <p class="svs">${st} · 지금까지 ${won(savedNow())} / 3,000만 원${today<SAVE_START?' · 1월 첫 주부터':''}</p></div>`}
+    <p class="svs">${st} · 지금까지 ${won(savedNow())} / ${won(SAVE_GOAL())}${today<SAVE_START?' · 1월 첫 주부터':''}</p></div>`}
 function hItem(g,x){
   const cls={'시작 전':'s0','탐색 중':'s1','병원 정함':'s1','진행 중':'s2','다니는 중':'s2','완료':'s3','루틴':'s2','스케줄':'s2','미룸':'s0'}[g.st]||'';
   const STG=['손품','후보','상담','결정','수술','회복','완료'], sn=parseInt(g.stage)-1;
   const stg=isNaN(sn)?'':`<div class="stg1">${STG.map((s,i)=>`<span class="${i<sn?'on':i===sn?'cur':''}">${s}</span>`).join('<i>›</i>')}</div>`;
   const key=String(g.name).split(' ')[0], wk=weekTodos(t=>t.cat.includes(key)||t.name.includes(key));
   const nt=todos.filter(t=>t.st!=='완료'&&(t.cat.includes(key)||t.name.includes(key))).sort((a,b)=>a.due.localeCompare(b.due))[0];
-  const pg=goalProg(g), rel=todos.filter(t=>!t.name.includes('양악 자금')&&(t.cat.includes(key)||t.name.includes(key))), rd=rel.filter(t=>t.st==='완료').length;
+  const pg=goalProg(g), rel=todos.filter(t=>!t.name.includes('보증금 저축')&&(t.cat.includes(key)||t.name.includes(key))), rd=rel.filter(t=>t.st==='완료').length;
   const pgs=rel.length?`<span class="pg"><b>${rd}</b> / ${rel.length}</span>`:'';
-  if(g.name.includes('양악')){const today=local(new Date()),ref=today<SAVE_START?SAVE_START:today,sun=addD(monOf(ref),6);
+  if(g.name.includes('보증금')){const today=local(new Date()),ref=today<SAVE_START?SAVE_START:today,sun=addD(monOf(ref),6);
     const cw=saves.find(x=>pd(x.date)>=sun)||saves[saves.length-1];if(!cw)return '';
     const cd=pd(cw.date), mw=saves.filter(x=>{const d=pd(x.date);return d.getFullYear()===cd.getFullYear()&&d.getMonth()===cd.getMonth()&&!/12-31$/.test(x.date)}), wn=mw.findIndex(x=>x.row===cw.row)+1;
-    const mEnd=SAVE_M*(cd.getMonth()+1), mStart=SAVE_M*cd.getMonth();
-    const sv=savedNow(), p2=Math.min(100,Math.round(sv/30000000*100)), have=cw.amt, pw=have==null?0:Math.min(100,Math.round(have/cw.tgt*100));
+    const mEnd=mTgt(cd.getFullYear(),cd.getMonth()), mStart=cd.getMonth()?mTgt(cd.getFullYear(),cd.getMonth()-1):0;
+    const sv=savedNow(), p2=Math.min(100,Math.round(sv/SAVE_GOAL()*100)), have=cw.amt, pw=have==null?0:Math.min(100,Math.round(have/cw.tgt*100));
     const pill=have==null?'<span class="ypl">입력 전</span>':have>=cw.tgt?'<span class="ypl on">입력 완료 · 목표 달성</span>':`<span class="ypl on">입력 완료 · ${won(cw.tgt-have)} 부족</span>`;
     const chips=mw.map((x,i)=>`<span class="ywc ${x.row===cw.row?'cur':''} ${x.amt!=null?'in':''}">${i+1}주차</span>`).join('');
     return `<div class="g hi yg"><b>${esc(x.name)}</b>
-      <div class="ytot"><span><em>${won(sv)}</em> 모음</span><span>목표 3,000만 원</span></div>
+      <div class="ytot"><span><em>${won(sv)}</em> 모음</span><span>목표 ${won(SAVE_GOAL())}</span></div>
       <span class="ybar"><i style="width:${p2}%"></i></span>
       <div class="ywk">${chips}</div>
       <div class="ygrid"><div><span class="ys">${cd.getMonth()+1}월 목표</span><b>${won(mEnd-mStart)}</b><span class="ys">월말까지 누적 ${won(mEnd)}</span></div><div><span class="ys">${cd.getMonth()+1}월 ${wn}주차 목표</span><b>${won(cw.tgt)}</b><span class="ys">${cd.getMonth()+1}/${cd.getDate()}(일)까지 누적</span></div></div>
@@ -906,17 +908,17 @@ const tdClean=n=>String(n).replace(/^[①-⑳]\s*/,'').replace(/\s*\((\d+시간|
 function saveDue(){const t=local(new Date());if(t<SAVE_START)return null;const L=saves.filter(x=>pd(x.date)&&pd(x.date)<=t&&x.amt==null);return L.length?L[L.length-1]:null}
 function renderTd(){if(!$('tdList'))return;const L=todayTasks();const dn=L.filter(t=>t.st==='완료').length,sv=saveDue(),n=L.length+(sv?1:0);
   $('tdMeta').textContent=n?`${dn} / ${n} 완료`:'';
-  const svRow=sv?(()=>{const d=pd(sv.date),late=+d!==+local(new Date());return `<div class="td"><b>양악 저축 입력 · 이번 주 목표 ${won(sv.tgt)}</b><span class="act svq"><input type="text" inputmode="numeric" placeholder="총액 (원)"><button data-svsave="${sv.row}">저장</button></span>${late?`<small><span class="late">밀림 · ${d.getMonth()+1}/${d.getDate()}</span></small>`:''}</div>`})():'';
+  const svRow=sv?(()=>{const d=pd(sv.date),late=+d!==+local(new Date());return `<div class="td"><b>보증금 저축 입력 · 이번 주 목표 ${won(sv.tgt)}</b><span class="act svq"><input type="text" inputmode="numeric" placeholder="총액 (원)"><button data-svsave="${sv.row}">저장</button></span>${late?`<small><span class="late">밀림 · ${d.getMonth()+1}/${d.getDate()}</span></small>`:''}</div>`})():'';
   $('tdList').innerHTML=n?svRow+L.map(x=>tdRow({...x,name:tdClean(x.name)})).join(''):'<p class="hint">오늘 할 일은 없어요.</p>'}
 function renderCats(){renderTd();renderCatsIn('cats',g=>!BIGV.includes(g.big),'catMeta','home');renderCatsIn('cats2',()=>true,null,'dash');renderWeek()}
-function renderWeek(){if($('sunCard')){const d=local(new Date()).getDay(), cw=saves.find(x=>pd(x.date)>=addD(monOf(local(new Date())),6));const show=d===0||(d===1&&cw&&cw.amt==null);$('s-sun').hidden=!show;if(show)$('sunCard').innerHTML=saveCard().replace('이번 주 목표 <small>','양악 저축 · 이번 주 목표 <small>')}
+function renderWeek(){if($('sunCard')){const d=local(new Date()).getDay(), cw=saves.find(x=>pd(x.date)>=addD(monOf(local(new Date())),6));const show=d===0||(d===1&&cw&&cw.amt==null);$('s-sun').hidden=!show;if(show)$('sunCard').innerHTML=saveCard().replace('이번 주 목표 <small>','보증금 저축 · 이번 주 목표 <small>')}
   if(!$('week'))return;const wk=weekTodos(()=>true);
   $('weekMeta').textContent=wk.length?`${wk.length}개 남음`:'';
-  $('week').innerHTML=(wk.length?wk.map(tdLine).join(''):'<p class="hint">이번 주에 남은 할 일이 없어요.</p>')+saveCard().replace('class="svc"','class="svc wkc"').replace('이번 주 목표 <small>','양악 저축 · 이번 주 목표 <small>')}
+  $('week').innerHTML=(wk.length?wk.map(tdLine).join(''):'<p class="hint">이번 주에 남은 할 일이 없어요.</p>')+saveCard().replace('class="svc"','class="svc wkc"').replace('이번 주 목표 <small>','보증금 저축 · 이번 주 목표 <small>')}
 function renderCatsIn(id,keep,metaId,mode){
   if(!$(id))return;
   if(!list.length){$(id).innerHTML='<p class="hint">시트에 \'전체 목록\' 탭이 없어요.</p>';return}
-  const src=mode==='home'?list.filter(x=>!OPS.includes(x.sub)&&(x.big==='미모'?(/양악/.test(x.name)||['시작 전','탐색 중',''].includes(stOf0(x)||'')):(!AUTO.includes(stOf0(x))&&!scheduled(x)))):list;
+  const src=mode==='home'?list.filter(x=>!OPS.includes(x.sub)&&(/보증금/.test(x.name)||(x.big==='미모'?(['시작 전','탐색 중',''].includes(stOf0(x)||'')):(!AUTO.includes(stOf0(x))&&!scheduled(x))))):list;
   const groups=[];src.forEach(x=>{let g=groups.find(y=>y.big===x.big);if(!g){g={big:x.big,items:[]};groups.push(g)}g.items.push(x)});
   const TT=mode==='home'?todayTasks():[], used=new Set();
   if(mode==='home'){const ORD=['미모','인간관계','재력','커리어','기타'];TT.forEach(t=>{const b=bigOf(t.cat);if(!groups.find(g=>g.big===b))groups.push({big:b,items:[]})});groups.sort((a,b)=>ORD.indexOf(a.big)-ORD.indexOf(b.big))}
@@ -961,7 +963,7 @@ function renderGoals(){
     if(x.cat!==last){h+=`<p class="gcat">${esc(x.cat)}</p>`;last=x.cat}
     h+=gItem(x)});
   renderCats();if(!$('goals'))return;
-  $('goals').innerHTML=`<p class="hint"><a class="golink" href="#surg" data-go="dash">눈·코·양악은 성형 탭에서 봐요 →</a></p>`+h;
+  $('goals').innerHTML=`<p class="hint"><a class="golink" href="#surg" data-go="dash">눈·코는 성형 탭에서 봐요 →</a></p>`+h;
   $('goalMeta').textContent=`${goals.length}개 중 완료 ${cnt('완료')}`;
 }
 async function cycleGoal(row){const x=goals.find(y=>y.row===row);if(!x||!mcp||x.st==='루틴')return;
