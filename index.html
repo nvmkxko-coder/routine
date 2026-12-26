@@ -58,7 +58,7 @@ h3 small{font:400 13px "Noto Sans KR",sans-serif;color:var(--soft)}
 .item b{flex:1;font-weight:500;font-size:16px}
 .item.o b{color:var(--soft)}
 .item summary{cursor:pointer;list-style:none}.item summary::-webkit-details-marker{display:none}.item summary::after{content:" ▾";font-size:11px;color:var(--soft)}.item .stp{display:block;margin-top:4px;font-size:12.5px;line-height:1.5;color:var(--soft);font-weight:400;text-decoration:none}
-.soc{margin-top:18px}.soc-h{font-size:12px;color:var(--soft);letter-spacing:.04em;margin:0 0 2px}.item button.pk.on{background:var(--noir);color:var(--onnoir)}
+#kpis2{grid-template-columns:repeat(2,minmax(0,1fr))}.soc{margin-top:18px}.dq input{width:100%;font:inherit;font-size:14px;border:0;border-bottom:1px solid var(--line,#ddd);background:transparent;padding:6px 0;margin:2px 0}.dq button{border:1px solid currentColor;border-radius:99px;padding:6px 18px;background:transparent;font:inherit;font-size:13px;color:inherit;margin:8px 0 4px}.stp2{display:inline-flex;align-items:center;gap:6px}.stp2 b{min-width:20px;text-align:center}.stp2 button{width:34px;height:34px;border:1px solid currentColor;border-radius:10px;background:transparent;font:inherit;color:inherit}.sc4 button{min-width:34px}.playb{margin-top:10px}.playb .pr{font-size:13px;margin:6px 0}.playb .tr2{height:8px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:3px}.playb .tr2 i{display:block;height:100%;background:var(--rose,#c8436d)}.soc-h{font-size:12px;color:var(--soft);letter-spacing:.04em;margin:0 0 2px}.item button.pk.on{background:var(--noir);color:var(--onnoir)}
 .item .win{width:84px;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:500 16px "Noto Sans KR",sans-serif;background:transparent;color:var(--ink);text-align:right}
 .item button{height:38px;min-width:64px;border-radius:99px;border:0;background:var(--chip);color:var(--soft);font:500 14px "Noto Sans KR",sans-serif;cursor:pointer;padding:0 14px;transition:background .2s,color .2s}
 .item button.o.on{background:var(--rose);color:var(--onrose)}
@@ -482,7 +482,7 @@ html{scroll-behavior:smooth}
   <section id="s-hist"><h3><span class="sh"><span><span class="tt">주·월 달성 기록</span></span></span></h3><div id="hist"></div></section>
   <section id="s-dash">
         <h3><span class="sh"><img class="cameo" src="img/il_kitchen.jpg" alt="" style="object-position:50% 30%"><span><span class="no">05</span><span class="tt">한눈에</span></span></span><small id="dashVerdict"></small></h3>
-        <div class="kpis" id="kpis"></div><div class="kpis" id="kpis2"></div>
+        <div class="kpis" id="kpis"></div><div class="kpis" id="kpis2"></div><div class="playb" id="play"></div>
         <p class="sub">루틴별 이번 달</p>
         <div id="perItem"></div>
         <p class="sub">미모 할 일</p>
@@ -571,16 +571,17 @@ function skin(d){const wd=d.getDay(),[k,g]=SKIN_W[wd],[nm,head]=SKIN_N[k],sat=wd
   const notes=[k==='peel'?'오늘은 겔 마스크 안 해요':'',sat?'겨드랑이 드리클로는 오늘 쉬어요':'','피부가 뒤집어진 날은 쉬는 밤으로'].filter(Boolean);
   $('skinMeta').innerHTML=[nm,g?'겔 마스크':'',hair?'헤어팩':'',scrub?'때밀기':''].filter(Boolean).map(x=>`<span class="sk-badge">${x}</span>`).join('');
   $('skin').innerHTML=h+`<p class="hint sk-note">${notes.join(' · ')}</p>`}
-const SOC=[{h:'예측',t:'pick',o:['맞음','틀림'],tip:'회의·모임 전에 누가 어떻게 반응할지 한 줄 → 맞았나'},{h:'실수',t:'num',tip:'사람 만난 날 실수 개수 · 하나만 복기'},{h:'반응',t:'num',from:'2027-03-01',tip:'먼저 말 건 사람 + 의견 물어본 횟수 + 다시 보자는 말'},{h:'고수 관찰',t:'done',wd:5,tip:'고수 1명이 잘한 말·행동 1개 적고 따라 해 보기'}];
+const SOC=[{h:'실수',tip:'사람 만난 날 · 실수 개수 (목표 0)'},{h:'맞춤',tip:'모임마다 타겟 1명 · 그 사람 반응을 맞히면 +1'},{h:'약속',tip:'상대가 먼저 따로 약속 잡자고 하면 +1'}];
+const DQ=['오늘 기억나는 것','시간 빨리 간 것 · 싫증 난 것','하고 싶어진 것'];
 const socCol=h=>head.findIndex(x=>String(x).trim()===h);
 function renderSoc(d,r){
-  const on=SOC.filter(x=>socCol(x.h)>0&&(!x.from||d>=pd(x.from))&&(x.wd==null||d.getDay()===x.wd));
-  if(!on.length){$('soc').innerHTML='';return}
-  $('soc').innerHTML='<div class="soc"><p class="soc-h">사람 기록 · 1분</p>'+on.map(x=>{const ci=socCol(x.h),v=String(r[ci]||'');
-    const nm=`<b><details><summary>${esc(x.h)}</summary><small class="stp">${esc(x.tip)}</small></details></b>`;
-    if(x.t==='pick')return `<div class="item ${v?'o':''}">${nm}${x.o.map(o=>`<button class="pk ${v===o?'on':''}" data-sc="${ci}" data-sv2="${o}">${o}</button>`).join('')}</div>`;
-    if(x.t==='done')return `<div class="item ${v==='O'?'o':''}">${nm}<button class="o ${v==='O'?'on':''}" data-sc="${ci}" data-sv2="O">완료</button></div>`;
-    return `<div class="item ${v!==''?'o':''}">${nm}<input class="win" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(v)}" data-si="${ci}" aria-label="${esc(x.h)} 개수"><button class="o ${v!==''?'on':''}" data-sn="${ci}">${v!==''?'완료':'저장'}</button></div>`}).join('')+'</div>';
+  const {m}=cols(),fc=socCol('재미'),fv=fc>0?String(r[fc]??''):'',parts=m>0?String(r[m]||'').split(' / '):[];
+  let h='';
+  if(fc>0)h+=`<div class="soc"><p class="soc-h">일기 · 3분</p><div class="item ${fv!==''?'o':''}"><b>일기</b><span class="sc4">${[0,1,2,3].map(n=>`<button class="pk ${fv===String(n)?'on':''}" data-sc="${fc}" data-sv2="${n}" aria-label="재미 ${n}점">${n}</button>`).join('')}</span></div><div class="dq">${DQ.map((q,i)=>`<input data-dq="${i}" placeholder="${i+1} ${q}" value="${esc(parts[i]||'')}" aria-label="${q}">`).join('')}<button class="o ${parts.some(Boolean)?'on':''}" data-ds="1">${parts.some(Boolean)?'저장됨':'저장'}</button></div><p class="lmemo">재미 0 시계 3번 넘게 · 1 무난 · 2 "벌써?" · 3 더 하고 싶음</p></div>`;
+  const on=SOC.filter(x=>socCol(x.h)>0);
+  if(on.length)h+='<div class="soc"><p class="soc-h">사람 기록 · 사람 만난 날만</p>'+on.map(x=>{const ci=socCol(x.h),v=+r[ci]||0;
+    return `<div class="item"><b><details><summary>${esc(x.h)}</summary><small class="stp">${esc(x.tip)}</small></details></b><span class="stp2"><button data-st="${ci}" data-dv="-1" aria-label="${esc(x.h)} 빼기">−</button><b>${v}</b><button data-st="${ci}" data-dv="1" aria-label="${esc(x.h)} 더하기">+</button></span></div>`}).join('')+'</div>';
+  $('soc').innerHTML=h;
 }
 function render(){
   const d=cur, r=row(d), {items,w,m}=cols();
@@ -966,9 +967,12 @@ function renderDash(){
   let wt='',wl=null;for(let i=Math.min(dayIdx(today),364);i>=0;i--){const r=rows[i];if(r&&w>0&&r[w]&&r[w]!=='-'){wt=r[w];break}}
   const cls=v=>v==null?'':v>=80?'good':v<60?'bad':'';
   $('kpis').innerHTML=`<div class="kpi ${cls(wA)}"><small>이번 주 루틴</small><b>${wA==null?'-':wA+'%'}</b><em>목표 80%</em></div><div class="kpi ${cls(mA)}"><small>이번 달 루틴</small><b>${mA==null?'-':mA+'%'}</b><em>목표 80%</em></div><div class="kpi"><small>몸무게</small><b>${wt?esc(wt):'-'}</b><em>목표 43kg</em></div>`;
-  {const days=mDays.filter(d=>inRange(d)&&d<=today),pc=socCol('예측'),mc=socCol('실수'),rc=socCol('반응');let hit=0,all=0,mis=0,mn=0,re=0,rn=0;
-   days.forEach(d=>{const r=row(d);if(pc>0&&r[pc]){all++;if(r[pc]==='맞음')hit++}if(mc>0&&r[mc]!==''&&r[mc]!=null){mis+=+r[mc]||0;mn++}if(rc>0&&r[rc]!==''&&r[rc]!=null){re+=+r[rc]||0;rn++}});
-   $('kpis2').innerHTML=`<div class="kpi"><small>예측 적중</small><b>${all?Math.round(hit/all*100)+'%':'-'}</b><em>${all?hit+' / '+all+'번':'이번 달'}</em></div><div class="kpi"><small>실수</small><b>${mn?mis:'-'}</b><em>${mn?mn+'일 기록':'이번 달'}</em></div><div class="kpi"><small>반응 점수</small><b>${rn?re:'-'}</b><em>${rn?rn+'일 기록':'3월부터'}</em></div>`;}
+  {const sum=(ds,h)=>{const c=socCol(h);let t=0;ds.forEach(d=>{if(c>0&&inRange(d)&&d<=today)t+=+row(d)[c]||0});return t};
+   const pw=wkDays.map(d=>addD(d,-7)),mis=sum(wkDays,'실수'),pmis=sum(pw,'실수'),hit=sum(wkDays,'맞춤'),pr=sum(mDays,'약속'),pg=ref.getMonth()<6?1:2;
+   const gc=socCol('정착 모임'),gv=gc>0&&rows[0]?(+rows[0][gc]||0):0;
+   $('kpis2').innerHTML=`<div class="kpi ${today>=START&&mis<pmis?'good':''}"><small>이번 주 실수</small><b>${mis}</b><em>지난주 ${pmis}${today>=START&&mis<pmis?' ✓':''}</em></div><div class="kpi ${hit>=5?'good':''}"><small>이번 주 맞춤</small><b>${hit}/5</b><em>타겟 반응 맞힘</em></div><div class="kpi ${pr>=pg?'good':''}"><small>이번 달 약속</small><b>${pr}/${pg}</b><em>상대가 먼저</em></div><div class="kpi ${gv>=2?'good':''}"><small>정착 모임</small><b>${gv}/2</b><em>3개월 연속</em></div>`;
+   const PL=['꾸미기','치이카와','먹는 것'],pl=PL.map(n=>{const xs=todos.filter(x=>x.name.startsWith('놀이 · '+n)&&/\d+바퀴 \d칸/.test(x.name)).sort((a,b)=>String(a.due).localeCompare(String(b.due)));const past=xs.filter(x=>pd(x.due)<=today),x=past.length?past[past.length-1]:xs[0];const mm=x?/(\d+)바퀴 (\d)칸/.exec(x.name):null;return{n,w:mm?+mm[1]:1,k:mm?+mm[2]:1}});
+   $('play').innerHTML='<p class="soc-h">놀이</p>'+pl.map(p=>`<div class="pr">${p.n} · ${p.w}바퀴 ${p.k}칸<div class="tr2"><i style="width:${Math.round(p.k/3*100)}%"></i></div></div>`).join('');}
   const v=mA??wA;const vd=$('dashVerdict');
   vd.textContent=today<START?'1월 1일부터 기록돼요':v==null?'아직 기록 전':v>=80?'잘 돌아가는 중':v>=60?'조금 밀리는 중':'다시 잡아야 해요';vd.className=today<START||v==null?'':cls(v);
   const per=items.map(i=>{let o=0,x=0;mDays.forEach(d=>{if(!inRange(d)||d>today)return;const c=row(d)[i];if(c==='-')return;x++;if(c==='O')o++});return{n:String(head[i]).replace(/\(.*?\)/g,'').trim(),p:x?Math.round(o/x*100):null}});
@@ -995,7 +999,7 @@ async function load(){
   setSync('불러오는 중…');
   try{
     const [a,b,c,g,td,sv,ls]=await Promise.all([
-      mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:TAB+'!A1:T366'}),
+      mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:TAB+'!A1:U366'}),
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:"'로드맵'!A3:N13"}),
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:CARE+'!A1:I200'}).catch(()=>null),
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:GOAL+'!A1:L100'}).catch(()=>null),
@@ -1020,8 +1024,9 @@ async function save(ci,value){
   catch(e){r[ci]=old;render();setSync('저장 실패');showErr('저장하지 못했어요. 다시 눌러 주세요.')}
 }
 
-$('soc').addEventListener('click',e=>{if(!mcp)return;const b=e.target.closest('button[data-sc]');if(b){const ci=+b.dataset.sc,v=b.dataset.sv2;save(ci,row(cur)[ci]===v?'':v);return}
-  const n=e.target.closest('button[data-sn]');if(n){const ci=+n.dataset.sn,v=n.parentElement.querySelector('input').value.replace(/[^0-9]/g,'');save(ci,v)}});
+$('soc').addEventListener('click',e=>{if(!mcp)return;const b=e.target.closest('button[data-sc]');if(b){const ci=+b.dataset.sc,v=b.dataset.sv2;save(ci,String(row(cur)[ci]??'')===v?'':v);return}
+  const t=e.target.closest('button[data-st]');if(t){const ci=+t.dataset.st,n=Math.max(0,(+row(cur)[ci]||0)+(+t.dataset.dv));save(ci,n?String(n):'');return}
+  const ds=e.target.closest('button[data-ds]');if(ds){const {m}=cols();if(m<1)return;const v=[...$('soc').querySelectorAll('[data-dq]')].map(i=>i.value.trim().replace(/ \/ /g,'/'));save(m,v.some(Boolean)?v.join(' / '):'')}});
 $('items').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b||!mcp)return;
   const ci=+b.dataset.c, v=b.dataset.v;save(ci,row(cur)[ci]===v?'':v)});
 async function cycle(row){const x=care.find(y=>y.row===row);if(!x||!mcp)return;
