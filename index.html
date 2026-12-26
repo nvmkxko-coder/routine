@@ -409,7 +409,7 @@ html{scroll-behavior:smooth}
 .exr.past{opacity:.45}
 .exr.cur{border-color:var(--rose);background:var(--chip)}
 .exr.cur b{color:var(--rose)}
-</style>
+.yak{margin-top:16px;padding-top:12px;border-top:1px solid var(--hair)}</style>
 </head>
 <body style="padding-top:env(safe-area-inset-top)">
 <header class="hero">
@@ -770,6 +770,9 @@ const mTgt=(y,m)=>{let t=0;saves.forEach(x=>{const d=pd(x.date);if(d&&(d.getFull
 const saveExp=d=>{if(d<SAVE_START)return 0;if(saves.length){const r=saves.find(x=>pd(x.date)>=d);if(r&&pd(r.date).getMonth()===d.getMonth())return r.tgt;return Math.min(12*SAVE_M,SAVE_M*(d.getMonth()+1))}const m=(d.getFullYear()-2027)*12+d.getMonth(), dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return Math.min(12*SAVE_M,Math.round(SAVE_M*(m+d.getDate()/dim)))};
 const saveRows=()=>todos.filter(t=>t.name.includes('보증금 저축'));
 const savedBy=d=>{let v=null;saves.forEach(x=>{const xd=pd(x.date);if(x.amt!=null&&xd&&xd<=d)v=x.amt});return v};
+const yakNow=()=>{let v=0;saves.forEach(x=>{if(x.yak!=null)v=x.yak});return v};
+async function saveYak(row,n){const x=saves.find(y=>y.row===row);if(!x||!mcp)return;const old=x.yak;x.yak=n;renderTd();renderGoals();renderWeek();setSync('저장 중…');
+  try{await mcp.callTool(SERVER,'update_values',{spreadsheetId:SID,range:SAVE_T+'!F'+x.row,values:[[n]]});setSync('저장됨')}catch(e){x.yak=old;renderGoals();setSync('저장 실패');showErr('저장하지 못했어요. 다시 눌러 주세요.')}}
 const savedNow=()=>{let v=0;saves.forEach(x=>{if(x.amt!=null)v=x.amt});return v};
 function periodStats(from,to,upto){
   const ds=[];for(let d=new Date(from);d<=to;d=addD(d,1))if(inRange(d)&&d<=upto)ds.push(new Date(d));
@@ -867,7 +870,7 @@ function saveCard(){
   return `<div class="svc"><p class="svl">이번 주 목표 <small>${d.getMonth()+1}/${d.getDate()} (일)까지 모은 총액</small></p>
     <p class="svt">${won(cw.tgt)}</p>
     <div class="svi"><input id="svIn" type="text" inputmode="numeric" placeholder="모은 돈 총액 입력 (원)" value="${amt!=null?amt.toLocaleString('ko-KR'):''}"><button data-svsave="${cw.row}">저장</button></div>
-    <p class="svs">${st} · 지금까지 ${won(savedNow())} / ${won(SAVE_GOAL())}${today<SAVE_START?' · 1월 첫 주부터':''}</p></div>`}
+    <p class="svs">${st} · 지금까지 ${won(savedNow())} / ${won(SAVE_GOAL())}${today<SAVE_START?' · 1월 첫 주부터':''}</p><div class="yak"><p class="svl">양악 통장 <small>바닥선(연봉 4,000만) 넘는 월급 전부${today<new Date(2027,4,1)?' · 새 회사 첫 월급부터':''}</small></p><p class="svt">${won(yakNow())}</p><div class="svi"><input type="text" inputmode="numeric" placeholder="양악 통장 총액 (원)" value="${cw.yak!=null?cw.yak.toLocaleString('ko-KR'):''}"><button data-yksave="${cw.row}">저장</button></div></div></div>`}
 function hItem(g,x){
   const cls={'시작 전':'s0','탐색 중':'s1','병원 정함':'s1','진행 중':'s2','다니는 중':'s2','완료':'s3','루틴':'s2','스케줄':'s2','미룸':'s0'}[g.st]||'';
   const STG=['손품','후보','상담','결정','수술','회복','완료'], sn=parseInt(g.stage)-1;
@@ -891,7 +894,7 @@ function hItem(g,x){
       <div class="ynow"><span>${wn}주차까지 모은 돈</span><span><b>${have==null?'-':won(have)}</b> / ${won(cw.tgt)}</span></div>
       <span class="ybar sm"><i style="width:${pw}%"></i></span>
       <div class="ygi"><input type="text" inputmode="numeric" placeholder="${wn}주차까지 모은 총액 (원)" value="${have!=null?have.toLocaleString('ko-KR'):''}"><button data-svsave="${cw.row}">저장</button></div>
-      <div class="ygs">${pill}</div></div>`}
+      <div class="ygs">${pill}</div><div class="yak"><div class="ynow"><span>양악 통장 · 바닥선(4,000만) 넘는 월급</span><span><b>${won(yakNow())}</b></span></div>${today<new Date(2027,4,1)?'<span class="ys">새 회사 첫 월급부터</span>':''}<div class="ygi"><input type="text" inputmode="numeric" placeholder="양악 통장 총액 (원)" value="${cw.yak!=null?cw.yak.toLocaleString('ko-KR'):''}"><button data-yksave="${cw.row}">저장</button></div></div></div>`}
   const body=nt?`<div class="nx">다음: ${esc(nt.name)} · ${mdy(nt.due)}까지</div>`:(pg&&pg.txt?`<div class="nx">${esc(pg.txt)}</div>`:'');
   return `<div class="g hi ${g.st==='완료'?'done':''}"><b>${esc(x.name)}</b>${pgs}${stg}${body}${x.memo?`<div class="nx soft">${esc(x.memo)}</div>`:''}</div>`}
 const LST=['시작 전','진행 중','완료'];
@@ -906,10 +909,13 @@ const OPS=['운영','1분기 하나씩','스케줄링','루틴 점검','방법',
 const AUTO=['다니는 중','병원 정함','진행 중','루틴','스케줄','완료','미룸','목표'];
 const tdClean=n=>String(n).replace(/^[①-⑳]\s*/,'').replace(/\s*\((\d+시간|\d+분|\d+시간 \d+분)\)\s*$/,'');
 function saveDue(){const t=local(new Date());if(t<SAVE_START)return null;const L=saves.filter(x=>pd(x.date)&&pd(x.date)<=t&&x.amt==null);return L.length?L[L.length-1]:null}
-function renderTd(){if(!$('tdList'))return;const L=todayTasks();const dn=L.filter(t=>t.st==='완료').length,sv=saveDue(),n=L.length+(sv?1:0);
+const YAK_START=new Date(2027,4,2);
+function yakDue(){const t=local(new Date());if(t<YAK_START)return null;const L=saves.filter(x=>pd(x.date)&&pd(x.date)>=YAK_START&&pd(x.date)<=t&&x.yak==null);return L.length?L[L.length-1]:null}
+function renderTd(){if(!$('tdList'))return;const L=todayTasks();const dn=L.filter(t=>t.st==='완료').length,sv=saveDue(),yk=yakDue(),n=L.length+(sv?1:0)+(yk?1:0);
   $('tdMeta').textContent=n?`${dn} / ${n} 완료`:'';
   const svRow=sv?(()=>{const d=pd(sv.date),late=+d!==+local(new Date());return `<div class="td"><b>보증금 저축 입력 · 이번 주 목표 ${won(sv.tgt)}</b><span class="act svq"><input type="text" inputmode="numeric" placeholder="총액 (원)"><button data-svsave="${sv.row}">저장</button></span>${late?`<small><span class="late">밀림 · ${d.getMonth()+1}/${d.getDate()}</span></small>`:''}</div>`})():'';
-  $('tdList').innerHTML=n?svRow+L.map(x=>tdRow({...x,name:tdClean(x.name)})).join(''):'<p class="hint">오늘 할 일은 없어요.</p>'}
+  const ykRow=yk?(()=>{const d=pd(yk.date),late=+d!==+local(new Date());return `<div class="td"><b>양악 통장 입력 · 바닥선 넘는 월급 (총액)</b><span class="act svq"><input type="text" inputmode="numeric" placeholder="총액 (원)"><button data-yksave="${yk.row}">저장</button></span>${late?`<small><span class="late">밀림 · ${d.getMonth()+1}/${d.getDate()}</span></small>`:''}</div>`})():'';
+  $('tdList').innerHTML=n?svRow+ykRow+L.map(x=>tdRow({...x,name:tdClean(x.name)})).join(''):'<p class="hint">오늘 할 일은 없어요.</p>'}
 function renderCats(){renderTd();renderCatsIn('cats',g=>!BIGV.includes(g.big),'catMeta','home');renderCatsIn('cats2',()=>true,null,'dash');renderWeek()}
 function renderWeek(){if($('sunCard')){const d=local(new Date()).getDay(), cw=saves.find(x=>pd(x.date)>=addD(monOf(local(new Date())),6));const show=d===0||(d===1&&cw&&cw.amt==null);$('s-sun').hidden=!show;if(show)$('sunCard').innerHTML=saveCard().replace('이번 주 목표 <small>','보증금 저축 · 이번 주 목표 <small>')}
   if(!$('week'))return;const wk=weekTodos(()=>true);
@@ -1036,14 +1042,14 @@ async function load(){
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:CARE+'!A1:I200'}).catch(()=>null),
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:GOAL+'!A1:L100'}).catch(()=>null),
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:TODO+'!A1:K300'}).catch(()=>null),
-      mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:SAVE_T+'!A1:E60'}).catch(()=>null),
+      mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:SAVE_T+'!A1:F60'}).catch(()=>null),
       mcp.callTool(SERVER,'get_values',{spreadsheetId:SID,range:LIST+'!A1:F150'}).catch(()=>null)]);
     const v=vals(a);head=v[0]||[];rows=v.slice(1).map(r=>r.map(x=>String(x)));
     plan=vals(b);
     care=c?vals(c).slice(1).map((r,i)=>({row:i+2,k:r[0]||'',name:r[1]||'',where:r[2]||'',cycle:r[3]||'',due:r[4]||'',next:r[5]||'',st:r[6]||'예정',n:r[7]||'',memo:r[8]||''})).filter(x=>x.name):[];
     goals=g?vals(g).slice(1).map((r,i)=>({row:i+2,cat:r[0]||'',name:r[1]||'',goal:r[2]||'',when:r[3]||'',st:r[4]||'시작 전',cur:r[5]||'',tgt:r[6]||'',unit:r[7]||'',memo:r[8]||'',stage:r[9]||'',nextT:r[10]||'',nextD:r[11]||''})).filter(x=>x.name):[];
     todos=td?vals(td).slice(1).map((r,i)=>({row:i+2,due:r[0]||'',cat:r[1]||'',name:r[2]||'',tgt:+String(r[3]||1).replace(/,/g,'')||1,done:+String(r[4]||0).replace(/,/g,'')||0,unit:r[5]||'',st:r[6]||'예정',who:r[7]||'',memo:r[8]||'',min:+r[9]||0,kind:r[10]||'할 일'})).filter(x=>x.name&&x.kind!=='스케줄'):[];
-    saves=sv?vals(sv).slice(1).map((r,i)=>({row:i+2,date:r[0]||'',amt:r[1]===''||r[1]==null?null:+String(r[1]).replace(/[^0-9]/g,''),tgt:+String(r[2]||0).replace(/[^0-9]/g,''),at:r[3]||''})).filter(x=>x.date):[];
+    saves=sv?vals(sv).slice(1).map((r,i)=>({row:i+2,date:r[0]||'',amt:r[1]===''||r[1]==null?null:+String(r[1]).replace(/[^0-9]/g,''),tgt:+String(r[2]||0).replace(/[^0-9]/g,''),at:r[3]||'',yak:r[5]===''||r[5]==null?null:+String(r[5]).replace(/[^0-9]/g,'')})).filter(x=>x.date):[];
     list=ls?vals(ls).slice(1).map((r,i)=>({row:i+2,big:r[0]||'',sub:r[1]||'',name:r[2]||'',st:r[3]||'',link:r[4]||'',memo:r[5]||''})).filter(x=>x.name):[];
     setSync('최신');render();loadCal(true);
   }catch(e){setSync('연결 안 됨');showErr('구글 시트를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요. ('+(e?.code||e?.message||'오류')+')')}
@@ -1069,6 +1075,7 @@ async function cycle(row){const x=care.find(y=>y.row===row);if(!x||!mcp)return;
   catch(err){x.st=old;renderCal();renderDash();setSync('저장 실패');showErr('저장하지 못했어요. 다시 눌러 주세요.')}}
 document.addEventListener('click',e=>{const sb=e.target.closest('button[data-sv]');if(sb){inputSave(+sb.dataset.sv);return}
   const gn=e.target.closest('.g b');if(gn){gn.parentElement.classList.toggle('open');return}
+  const yk=e.target.closest('button[data-yksave]');if(yk){const v=yk.parentElement.querySelector('input').value.replace(/[^0-9]/g,'');if(v==='')return;saveYak(+yk.dataset.yksave,+v);return}
   const ss=e.target.closest('button[data-svsave]');if(ss){const r=+ss.dataset.svsave,v=ss.parentElement.querySelector('input').value.replace(/[^0-9]/g,'');if(v==='')return;saveWeek(r,+v);return}
   const lb=e.target.closest('button[data-l]');if(lb){cycleList(+lb.dataset.l);return}
   const tb=e.target.closest('button[data-t]');if(tb){todoAct(+tb.dataset.t,tb.dataset.k);return}
